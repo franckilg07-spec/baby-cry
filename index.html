@@ -2,323 +2,405 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" id="themeColor" content="#f5f7f2">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeColor" content="#faf7f2">
 <title>Cry Tracker</title>
 <style>
-:root{color-scheme:light;--bg:#f5f7f2;--card:#fff;--ink:#1a302a;--muted:#52665e;--line:#dae5dd;--soft:#ebf4ed;--accent:#205d4b;--lav:#eee9f8;--focus:#7154a9;--warn:#fff0e0;--warnline:#e3a35f;--shadow:0 10px 30px #263e3212}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#111c19;--card:#192824;--ink:#edf5ee;--muted:#b7c9bf;--line:#364941;--soft:#243a31;--accent:#b0e3ce;--lav:#302945;--focus:#c7afff;--warn:#3a2b1d;--warnline:#c98a4b;--shadow:0 10px 30px #0003}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit;min-height:44px}
+:root{color-scheme:light;
+--bg:#faf7f2;--surface:#fff;--surface2:#f3efe8;--ink:#1f2a30;--muted:#5a676e;--line:#e7e1d6;
+--primary:#2b6a5d;--on-primary:#fff;--primary-soft:#dcede7;--accent:#e9a27b;--lav:#ece8f6;
+--focus:#6a4fb0;--warn:#fff1e2;--warnline:#df9a55;--shadow:0 1px 2px #1f2a3010,0 10px 28px #1f2a3012}
+:root[data-theme="dark"]{color-scheme:dark;
+--bg:#0f1715;--surface:#17221f;--surface2:#203029;--ink:#eaf2ee;--muted:#a9bab3;--line:#2c3d36;
+--primary:#86d2bd;--on-primary:#0a1c17;--primary-soft:#1e3a32;--accent:#f0b08c;--lav:#2d2842;
+--focus:#c7afff;--warn:#3a2b1d;--warnline:#c98a4b;--shadow:0 1px 2px #0004,0 10px 28px #0004}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;min-height:48px}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}
-.wrap{max-width:1040px;margin:auto;padding:18px clamp(14px,4vw,34px) 36px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.controls{display:flex;gap:8px;align-items:center}
-.brand{font-weight:780;letter-spacing:-.03em;font-size:1.1rem}
-h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.1;letter-spacing:-.04em;margin:0 0 4px}
-h2{font-size:1.1rem;margin:0 0 8px;letter-spacing:-.02em}
-h3{font-size:1rem;margin:0}
-p{margin:0;color:var(--muted)}
-.sub{margin-bottom:18px}
-.grid{display:grid;gap:15px;align-items:start}
-@media(min-width:800px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
-.stack{display:grid;gap:15px;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(15px,3.5vw,22px);box-shadow:var(--shadow);min-width:0}
-.control{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 11px;width:100%}
-.controls .control{width:auto}
-label{display:block;font-size:.9rem;font-weight:620;margin-top:10px}
-label .control{margin-top:4px;font-weight:400}
-.hint{font-size:.84rem;margin-top:4px}
-.btn{background:var(--accent);color:var(--card);border:0;border-radius:13px;padding:10px 16px;font-weight:700;margin-top:14px}
-.btn.secondary{background:var(--soft);color:var(--accent);border:1px solid var(--line)}
-.btn.small{margin-top:0;padding:6px 10px;min-height:36px;font-size:.85rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:10px}
-.tile{background:var(--soft);border-radius:15px;padding:11px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.65rem;line-height:1.15;letter-spacing:-.03em;font-weight:760}
+h2{font-size:1.08rem;letter-spacing:-.015em;font-weight:700;margin-bottom:6px}
+h3{font-size:.98rem;font-weight:700}
+p{color:var(--muted)}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:560px;margin:0 auto;padding:18px 16px calc(104px + env(safe-area-inset-bottom))}
+.view{display:grid;gap:14px;align-content:start}
+.view>h1{margin-top:6px}
+.lead{margin-top:-6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.hero{background:linear-gradient(165deg,var(--primary-soft),var(--surface) 72%);border:1px solid var(--line);border-radius:28px;padding:20px;box-shadow:var(--shadow);display:grid;gap:10px}
+.hero-top{display:flex;align-items:center;gap:12px}
+.who{flex:1;min-width:0}
+.greet{font-size:.85rem}
+.avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-weight:760;font-size:1.25rem;flex:none}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:4px 12px;font-size:.82rem;font-weight:650;color:var(--ink);white-space:nowrap}
+#homeName{overflow-wrap:anywhere}
+.hero h2{font-size:1.3rem;margin:8px 0 0;letter-spacing:-.025em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--primary);color:var(--on-primary);border:0;border-radius:15px;padding:12px 18px;font-weight:700;min-height:50px}
+.btn:active{transform:scale(.98)}
+.btn.cta{width:100%;min-height:56px;font-size:1.05rem;margin-top:6px}
+.btn.secondary{background:var(--primary-soft);color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:40px;padding:6px 12px;font-size:.85rem;border-radius:12px}
+.card .btn{margin-top:12px}
+.control{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+label{display:block;font-size:.88rem;font-weight:650;margin-top:12px}
+label .control{margin-top:5px;font-weight:400}
+.hint{font-size:.85rem;margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.welcome{text-align:center;display:grid;gap:8px;justify-items:center;padding:28px 20px}
+.blob{display:grid;place-items:center;width:72px;height:72px;border-radius:26px;background:var(--primary-soft);color:var(--primary)}
+.blob .ic{width:34px;height:34px}
+.welcome .control{text-align:center;font-size:1.1rem}
+.welcome label{width:100%}
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.qbtn{display:grid;justify-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:14px 8px;font-weight:650;font-size:.9rem;text-align:center}
+.qbtn:active{transform:scale(.98)}
+.qi{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--primary-soft);color:var(--primary)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.tile{background:var(--surface2);border-radius:16px;padding:12px}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
 .tile small{display:block;color:var(--muted);font-size:.78rem}
-.tile strong{display:block;font-size:1.15rem;margin-top:2px;overflow-wrap:anywhere}
+.tile strong{display:block;font-size:1.2rem;margin-top:2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .tile span{font-size:.8rem;color:var(--muted)}
-.bars{display:grid;gap:8px;margin-top:10px}
-.barrow{display:grid;grid-template-columns:86px 1fr 26px;gap:8px;align-items:center;font-size:.86rem}
-.track{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}
-.fill{height:100%;background:var(--accent);border-radius:8px}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1;min-width:70px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;font-weight:650}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--card);border-color:var(--accent)}
-fieldset{border:1px solid var(--line);border-radius:14px;margin:12px 0 0;padding:6px 12px 12px}
-legend{font-size:.88rem;font-weight:700;padding:0 6px}
-.check{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:450;font-size:.92rem}
-.check input{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+.bars{display:grid;gap:9px;margin-top:10px}
+.barrow{display:grid;grid-template-columns:84px 1fr 26px;gap:8px;align-items:center;font-size:.86rem}
+.track{height:12px;background:var(--surface2);border-radius:8px;overflow:hidden}
+.fill{height:100%;background:var(--primary);border-radius:8px}
+.card>h3{margin-top:16px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface2);padding:5px;border-radius:16px}
+.seg button{display:grid;justify-items:center;gap:2px;background:transparent;border:0;border-radius:12px;padding:8px 2px;font-size:.78rem;font-weight:650;color:var(--muted);min-height:56px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #0002}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:1px solid var(--line);border-radius:16px;margin:14px 0 0;padding:6px 12px 12px;min-width:0}
+legend{font-size:.88rem;font-weight:700;padding:0 6px}
+.check{display:flex;align-items:center;gap:12px;min-height:46px;margin:0;font-weight:450;font-size:.93rem}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--primary);flex:none}
 .msg{font-size:.88rem;margin-top:10px;min-height:1.2em}
 .error{color:var(--ink);background:var(--lav);border-radius:10px;padding:8px 10px}
 .answer{margin-top:12px;display:grid;gap:12px}
-.reason{background:var(--soft);border-radius:16px;padding:13px}
-.reason h3{margin-bottom:6px}
-.reason .tag{font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
-.reason ul{margin:4px 0 8px;padding-left:20px;font-size:.9rem;color:var(--ink)}
-.reason b{font-size:.85rem}
-.alert{background:var(--warn);border:1px solid var(--warnline);border-radius:14px;padding:12px;color:var(--ink);font-size:.92rem}
+.reason{background:var(--surface2);border-radius:18px;padding:14px;border-left:4px solid var(--primary)}
+.reason h3{margin:2px 0 8px;font-size:1.05rem}
+.reason .tag{font-size:.72rem;font-weight:750;color:var(--primary);text-transform:uppercase;letter-spacing:.05em}
+.reason ul,.reason ol{margin:4px 0 4px;padding-left:20px;font-size:.9rem;color:var(--ink)}
+.reason b{font-size:.84rem}
+.alert{background:var(--warn);border:1px solid var(--warnline);border-radius:16px;padding:13px;color:var(--ink);font-size:.93rem;display:grid;gap:6px}
 .alert p{color:var(--ink)}
-.timeline{list-style:none;margin:8px 0 0;padding:0;max-height:340px;overflow:auto}
-.timeline li{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}
+.timeline{list-style:none;margin:6px 0 0;padding:0}
+.timeline li{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:.92rem}
+.timeline li:first-child{border-top:0}
 .timeline time{display:block;color:var(--muted);font-size:.78rem}
-.foot{margin-top:18px;font-size:.84rem;display:grid;gap:8px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{min-width:96px;background:var(--surface2);border:1px solid var(--line);border-radius:100px;padding:8px 14px;font-weight:650;font-size:.88rem}
+.switch[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.nav-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:540px}
+.nav button{display:grid;justify-items:center;gap:2px;background:transparent;border:0;border-radius:14px;padding:6px 2px;font-size:.7rem;font-weight:650;color:var(--muted);min-height:54px}
+.nav button[aria-current="page"]{color:var(--primary);background:var(--primary-soft)}
+@media(max-width:360px){.nav button{font-size:.62rem;padding:6px 0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 8px 30px #0005;font-weight:600;font-size:.92rem}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:12px;padding:6px 14px;min-height:40px;font-weight:700}
+.foot{display:grid;gap:8px;font-size:.88rem}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21l7.1-6.4 1.7-1.7a5 5 0 0 0 0-7.1Z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+<symbol id="i-bottle" viewBox="0 0 24 24"><path d="M8 8h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2Zm2 0V6l2-3 2 3v2m-6 4h3m-3 4h3"/></symbol>
+<symbol id="i-diaper" viewBox="0 0 24 24"><path d="M3 6h18v6c0 4-4 7-9 7s-9-3-9-7Zm0 4c5 0 7 3 7 8m11-8c-5 0-7 3-7 8"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 16c1-1.5 2.2-2 3.5-2s2.5.5 3.5 2"/></symbol>
+</svg>
+
+<div class="app">
 <noscript>Enable JavaScript. Activez JavaScript. Bitte JavaScript aktivieren.</noscript>
-<header class="top">
-  <div class="brand" data-t="appTitle">Cry Tracker</div>
-  <div class="controls">
-    <label class="sr" for="lang" data-t="language">Language</label>
-    <select class="control" id="lang"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option></select>
-    <button class="control" id="theme" type="button" aria-pressed="false" data-t="night">Night mode</button>
-  </div>
+
+<section id="view-home" class="view">
+<div id="welcome" class="card welcome" hidden>
+<div class="blob" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></div>
+<h1 tabindex="-1" data-t="welcomeTitle">Welcome</h1>
+<p data-t="welcomeText">What’s your baby’s name? It’s used in every answer.</p>
+<label for="welcomeName"><span class="sr" data-t="babyName">Baby’s first name</span>
+<input class="control" id="welcomeName" type="text" maxlength="40" autocomplete="off" data-ph="namePh"></label>
+<button class="btn cta" id="welcomeBtn" type="button" data-t="welcomeBtn">Get started</button>
+</div>
+<header id="hero" class="hero" hidden>
+<div class="hero-top">
+<span class="avatar" id="avatar" aria-hidden="true"></span>
+<div class="who"><p class="greet" id="greet"></p><h1 id="homeName" tabindex="-1"></h1></div>
+<span class="pill" id="ageChip" hidden></span>
+</div>
+<h2 id="ctaTitle"></h2>
+<p data-t="ctaText">Answer a few quick questions and get a clear, personal explanation.</p>
+<button class="btn cta" id="ctaBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span data-t="ctaBtn">Start analysis</span></button>
 </header>
-
-<h1 id="heading">Cry Tracker</h1>
-<p class="sub" id="subline"></p>
-
-<main class="grid">
-<div class="stack">
-
-<section class="card" aria-labelledby="profTitle">
-  <h2 id="profTitle" data-t="profile">Your baby</h2>
-  <div class="two">
-    <label for="babyName"><span data-t="babyName">Baby’s first name</span>
-      <input class="control" id="babyName" type="text" maxlength="40" autocomplete="off" data-ph="namePh"></label>
-    <label for="dob"><span data-t="birth">Birth date (optional)</span>
-      <input class="control" id="dob" type="date"></label>
-  </div>
-  <p class="hint">Age: <strong id="age">—</strong></p>
+<section class="card" aria-labelledby="quickTitle">
+<h2 id="quickTitle" data-t="quickTitle">Quick log</h2>
+<div class="quick-row">
+<button class="qbtn" type="button" data-quick="feed"><span class="qi"><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg></span><span data-t="qFeed">Fed just now</span></button>
+<button class="qbtn" type="button" data-quick="diaper"><span class="qi"><svg class="ic" aria-hidden="true"><use href="#i-diaper"/></svg></span><span data-t="qDiaper">Diaper changed</span></button>
+</div>
 </section>
-
 <section class="card" aria-labelledby="dashTitle">
-  <h2 id="dashTitle" data-t="dash">Dashboard</h2>
-  <div class="tiles" id="tiles"></div>
-  <h3 style="margin-top:16px" data-t="chart">Cries by time of day · last 7 days</h3>
-  <div class="bars" id="bars"></div>
+<h2 id="dashTitle" data-t="todayTitle">Today at a glance</h2>
+<div class="tiles" id="tiles"></div>
+<h3 data-t="chart">Cries by time of day · last 7 days</h3>
+<div class="bars" id="bars"></div>
+</section>
 </section>
 
-<section class="card" aria-labelledby="diagTitle">
-  <h2 id="diagTitle" tabindex="-1">Why might your baby be crying?</h2>
-  <p data-t="diagIntro">Answers come from your checklist and logs, not from the sound of the cry.</p>
-  <button class="btn" type="button" id="explain" data-t="explain">Explain the latest cry</button>
-  <div class="answer" id="answer" aria-live="polite"></div>
-</section>
-
-</div>
-<div class="stack">
-
+<section id="view-log" class="view" hidden>
+<h1 tabindex="-1" data-t="navLog">Log</h1>
+<p class="lead" data-t="logLead">Add what happened.</p>
 <section class="card" aria-labelledby="logTitle">
-  <h2 id="logTitle" data-t="logTitle">Log an entry</h2>
-  <div class="seg" id="tabs">
-    <button type="button" data-tab="feed" aria-pressed="true" data-t="tFeed">Feeding</button>
-    <button type="button" data-tab="diaper" aria-pressed="false" data-t="tDiaper">Diaper</button>
-    <button type="button" data-tab="sleep" aria-pressed="false" data-t="tSleep">Sleep</button>
-    <button type="button" data-tab="cry" aria-pressed="false" data-t="tCry">Cry</button>
-  </div>
-
-  <form id="form-feed" data-form="feed">
-    <label><span data-t="time">Time</span><input class="control" type="datetime-local" name="t" required></label>
-    <div class="two">
-      <label><span data-t="kind">Type</span><select class="control" name="kind"><option value="breast" data-t="breast">Breast</option><option value="bottle" data-t="bottle">Bottle</option><option value="solids" data-t="solids">Solids</option></select></label>
-      <label><span data-t="amount">Amount (ml, optional)</span><input class="control" type="number" name="ml" min="0" max="500" inputmode="numeric"></label>
-    </div>
-    <button class="btn" type="submit" data-t="save">Save</button>
-  </form>
-
-  <form id="form-diaper" data-form="diaper" hidden>
-    <label><span data-t="time">Time</span><input class="control" type="datetime-local" name="t" required></label>
-    <label><span data-t="status">Status</span><select class="control" name="status"><option value="wet" data-t="wet">Wet</option><option value="dirty" data-t="dirty">Dirty</option><option value="both" data-t="both">Wet and dirty</option><option value="dry" data-t="dry">Dry</option></select></label>
-    <button class="btn" type="submit" data-t="save">Save</button>
-  </form>
-
-  <form id="form-sleep" data-form="sleep" hidden>
-    <div class="two">
-      <label><span data-t="sleepStart">Fell asleep</span><input class="control" type="datetime-local" name="start" required></label>
-      <label><span data-t="sleepEnd">Woke up</span><input class="control" type="datetime-local" name="end" required></label>
-    </div>
-    <button class="btn" type="submit" data-t="save">Save</button>
-  </form>
-
-  <form id="form-cry" data-form="cry" hidden>
-    <label><span data-t="time">Time</span><input class="control" type="datetime-local" name="t" required></label>
-    <div class="two">
-      <label><span data-t="pitch">Pitch</span><select class="control" name="pitch"><option value="low" data-t="pLow">Low</option><option value="mid" data-t="pMid" selected>Medium</option><option value="high" data-t="pHigh">High</option><option value="piercing" data-t="pPierce">Piercing</option></select></label>
-      <label><span data-t="duration">Duration</span><select class="control" name="dur"><option value="d1" data-t="d1">Under 1 min</option><option value="d2" data-t="d2" selected>1–5 min</option><option value="d3" data-t="d3">5–15 min</option><option value="d4" data-t="d4">15–30 min</option><option value="d5" data-t="d5">Over 30 min</option></select></label>
-    </div>
-    <fieldset id="checks"><legend data-t="noticed">What did you notice?</legend></fieldset>
-    <fieldset id="flags"><legend data-t="flagsLegend">Warning signs</legend></fieldset>
-    <button class="btn" type="submit" data-t="saveExplain">Save and explain</button>
-  </form>
-  <p class="msg" id="msg" role="status"></p>
+<h2 class="sr" id="logTitle" data-t="logTitle">Log an entry</h2>
+<div class="seg" id="tabs">
+<button type="button" data-tab="feed" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-bottle"/></svg><span data-t="tFeed">Feeding</span></button>
+<button type="button" data-tab="diaper" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-diaper"/></svg><span data-t="tDiaper">Diaper</span></button>
+<button type="button" data-tab="sleep" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span data-t="tSleep">Sleep</span></button>
+<button type="button" data-tab="cry" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-face"/></svg><span data-t="tCry">Cry</span></button>
+</div>
+<form id="form-feed" data-form="feed">
+<label><span data-t="time">Time</span><input class="control" type="datetime-local" name="t" required></label>
+<div class="two">
+<label><span data-t="kind">Type</span><select class="control" name="kind"><option value="breast" data-t="breast">Breast</option><option value="bottle" data-t="bottle">Bottle</option><option value="solids" data-t="solids">Solids</option></select></label>
+<label><span data-t="amount">Amount (ml, optional)</span><input class="control" type="number" name="ml" min="0" max="500" inputmode="numeric"></label>
+</div>
+<button class="btn" type="submit" data-t="save">Save</button>
+</form>
+<form id="form-diaper" data-form="diaper" hidden>
+<label><span data-t="time">Time</span><input class="control" type="datetime-local" name="t" required></label>
+<label><span data-t="status">Status</span><select class="control" name="status"><option value="wet" data-t="wet">Wet</option><option value="dirty" data-t="dirty">Dirty</option><option value="both" data-t="both">Wet and dirty</option><option value="dry" data-t="dry">Dry</option></select></label>
+<button class="btn" type="submit" data-t="save">Save</button>
+</form>
+<form id="form-sleep" data-form="sleep" hidden>
+<div class="two">
+<label><span data-t="sleepStart">Fell asleep</span><input class="control" type="datetime-local" name="start" required></label>
+<label><span data-t="sleepEnd">Woke up</span><input class="control" type="datetime-local" name="end" required></label>
+</div>
+<button class="btn" type="submit" data-t="save">Save</button>
+</form>
+<form id="form-cry" data-form="cry" hidden>
+<label><span data-t="time">Time</span><input class="control" type="datetime-local" name="t" required></label>
+<div class="two">
+<label><span data-t="pitch">Pitch</span><select class="control" name="pitch"><option value="low" data-t="pLow">Low</option><option value="mid" data-t="pMid" selected>Medium</option><option value="high" data-t="pHigh">High</option><option value="piercing" data-t="pPierce">Piercing</option></select></label>
+<label><span data-t="duration">Duration</span><select class="control" name="dur"><option value="d1" data-t="d1">Under 1 min</option><option value="d2" data-t="d2" selected>1–5 min</option><option value="d3" data-t="d3">5–15 min</option><option value="d4" data-t="d4">15–30 min</option><option value="d5" data-t="d5">Over 30 min</option></select></label>
+</div>
+<fieldset id="checks"><legend data-t="noticed">What did you notice?</legend></fieldset>
+<fieldset id="flags"><legend data-t="flagsLegend">Warning signs</legend></fieldset>
+<button class="btn" type="submit" data-t="saveExplain">Save and explain</button>
+</form>
+<p class="msg" id="msg" role="status"></p>
+</section>
 </section>
 
+<section id="view-analyze" class="view" hidden>
+<h1 tabindex="-1" data-t="navAnalyze">Analyze</h1>
+<section class="card" aria-labelledby="diagTitle">
+<h2 id="diagTitle" tabindex="-1">Why might your baby be crying?</h2>
+<p data-t="diagIntro">Answers come from your checklist and logs, not from the sound of the cry.</p>
+<button class="btn" type="button" id="explain" data-t="explain">Explain the latest cry</button>
+<div class="answer" id="answer" aria-live="polite"></div>
+</section>
+</section>
+
+<section id="view-history" class="view" hidden>
+<h1 tabindex="-1" data-t="navHistory">History</h1>
+<p class="lead" data-t="histLead">Everything you logged.</p>
 <section class="card" aria-labelledby="recentTitle">
-  <h2 id="recentTitle" data-t="recent">Recent entries</h2>
-  <p id="empty" data-t="empty">Nothing logged yet.</p>
-  <ul class="timeline" id="timeline"></ul>
+<h2 class="sr" id="recentTitle" data-t="recent">Recent entries</h2>
+<p id="empty" data-t="empty">Nothing logged yet.</p>
+<ul class="timeline" id="timeline"></ul>
+</section>
 </section>
 
+<section id="view-settings" class="view" hidden>
+<h1 tabindex="-1" data-t="navSettings">Settings</h1>
+<section class="card" aria-labelledby="profTitle">
+<h2 id="profTitle" data-t="profile">Your baby</h2>
+<label for="babyName"><span data-t="babyName">Baby’s first name</span>
+<input class="control" id="babyName" type="text" maxlength="40" autocomplete="off" data-ph="namePh"></label>
+<label for="dob"><span data-t="birth">Birth date (optional)</span>
+<input class="control" id="dob" type="date"></label>
+<p class="hint">Age: <strong id="age">—</strong></p>
+</section>
+<section class="card" aria-labelledby="appearTitle">
+<h2 id="appearTitle" data-t="appearance">Appearance</h2>
+<div class="row"><label for="lang" style="margin:0" data-t="language">Language</label>
+<select class="control" id="lang" style="width:auto"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option></select></div>
+<div class="row" style="margin-top:12px"><span style="font-weight:650;font-size:.88rem" data-t="night">Night mode</span>
+<button class="switch" id="theme" type="button" aria-pressed="false" data-t="night">Night mode</button></div>
+</section>
+<section class="card foot">
+<p data-t="privacy">Everything stays in this browser.</p>
+<p data-t="safety">This is a checklist helper, not a medical diagnosis.</p>
+<p class="error" id="storageWarning" data-t="storageWarning" hidden>Browser storage is unavailable.</p>
+<div><button class="btn secondary small" type="button" id="clear" data-t="clear">Clear this app’s data</button></div>
+</section>
+</section>
 </div>
-</main>
 
-<footer class="foot">
-  <p data-t="privacy">Everything stays in this browser. No audio is recorded or analyzed.</p>
-  <p data-t="safety">This is a checklist helper, not a medical diagnosis.</p>
-  <p class="error" id="storageWarning" data-t="storageWarning" hidden>Browser storage is unavailable.</p>
-  <div><button class="btn secondary small" type="button" id="clear" data-t="clear">Clear this app’s data</button></div>
-</footer>
+<div class="toast" id="toast" hidden role="status"><span id="toastText"></span><button type="button" id="toastUndo" data-t="undoBtn">Undo</button></div>
+
+<nav class="nav" aria-label="Main">
+<div class="nav-inner">
+<button type="button" data-view="home" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span data-t="navHome">Home</span></button>
+<button type="button" data-view="log"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="navLog">Log</span></button>
+<button type="button" data-view="analyze"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span data-t="navAnalyze">Analyze</span></button>
+<button type="button" data-view="history"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span data-t="navHistory">History</span></button>
+<button type="button" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span data-t="navSettingsS">Settings</span></button>
 </div>
-
+</nav>
 <script>
 'use strict';
 
 const L = {
 en:{
- appTitle:'Cry Tracker', language:'Language', night:'Night mode',
- sub:'Tracking for {name}', subNone:'Add your baby’s name to personalize answers.',
- profile:'Your baby', babyName:'Baby’s first name', namePh:'e.g. Paul', birth:'Birth date (optional)', baby:'your baby', noAge:'not set',
- dash:'Dashboard', lastFeed:'Last feeding', lastDiaper:'Last diaper', awake:'Awake for', sleep24:'Sleep, last 24 h', today:'Cries today',
- chart:'Cries by time of day · last 7 days', morning:'Morning', afternoon:'Afternoon', evening:'Evening', night2:'Night',
- diagTitle:'Why might {name} be crying?', diagIntro:'Answers come from your checklist and logs, not from the sound of the cry.',
- explain:'Explain the latest cry', noCry:'Log a cry first, using the Cry tab, then come back for an explanation.',
- logTitle:'Log an entry', tFeed:'Feeding', tDiaper:'Diaper', tSleep:'Sleep', tCry:'Cry',
- time:'Time', kind:'Type', amount:'Amount (ml, optional)', status:'Status', sleepStart:'Fell asleep', sleepEnd:'Woke up',
- breast:'Breast', bottle:'Bottle', solids:'Solids', wet:'Wet', dirty:'Dirty', both:'Wet and dirty', dry:'Dry',
- pitch:'Pitch', duration:'Duration', pLow:'Low', pMid:'Medium', pHigh:'High', pPierce:'Piercing',
- d1:'Under 1 min', d2:'1–5 min', d3:'5–15 min', d4:'15–30 min', d5:'Over 30 min',
- noticed:'What did you notice?', flagsLegend:'Warning signs',
- c_hunger:'Hands to mouth, rooting or lip smacking', c_tired:'Yawning, eye rubbing or staring away', c_wet:'Diaper feels wet or dirty',
- c_gas:'Pulling legs up, arching back or hard tummy', c_temp:'Seems too hot or too cold', c_over:'Bright lights, noise or lots of handling beforehand', c_held:'Calms down when picked up',
- f_fever:'Fever (38 °C / 100.4 °F or higher) or feels very hot', f_breath:'Trouble breathing or bluish color', f_floppy:'Unusually floppy or hard to wake', f_refuse:'Refuses feeds or vomits repeatedly',
- save:'Save', saveExplain:'Save and explain', saved:'Saved.', deleted:'Entry deleted.',
- recent:'Recent entries', empty:'Nothing logged yet.', del:'Delete',
- errFuture:'That time is in the future.', errOrder:'Wake-up time must be after the sleep start.', errLong:'Sleep can’t be longer than 24 hours.', errTime:'Enter a valid time.',
- ago:'{t} ago', hm:'{h} h {m} min', mn:'{m} min', none:'—',
- head:'Possible reasons for {name}', most:'Most likely', also:'Also possible', because:'Because', tryit:'Try', 
- notEnough:'There isn’t enough information yet to suggest a reason for {name}. Check the basics: feeding cues, the diaper, rest and comfort.',
- basis:'Based on your checklist and logs for this cry, not on the sound.',
- pattern:'{name} has logged {n} cries in the {part} this week.',
- urgent:'Warning signs were selected. Contact your doctor or pediatric service now. If {name} has trouble breathing or looks blue, call your emergency number (112 in the EU).',
- urgentYoung:'{name} is under 3 months old: a fever always needs a doctor right away.',
- r_hunger:'{name} might be crying because of hunger.', r_tired:'{name} might be crying because of tiredness.', r_diaper:'{name} might be crying because of a wet or dirty diaper.',
- r_discomfort:'{name} might be crying because something feels uncomfortable.', r_over:'{name} might be crying because of too much stimulation.', r_comfort:'{name} might be crying because they want to be held.',
- e_hungerCue:'You noticed feeding cues.', e_sinceFeed:'The last logged feeding was about {t} before this cry.',
- e_tiredCue:'You noticed signs of tiredness.', e_awake:'{name} had been awake about {t} since the last logged sleep.',
- e_wet:'The diaper felt wet or dirty.', e_diaperOld:'The last logged diaper change was about {t} before this cry.',
- e_gas:'You noticed pulling legs up, arching or a hard tummy.', e_temp:'{name} seemed too hot or too cold.',
- e_intense:'The cry was high-pitched or long, so it’s worth checking for discomfort.',
- e_over:'There was light, noise or lots of handling beforehand.', e_evening:'Evening fussiness is common in young babies.', e_held:'{name} calmed down when picked up.',
- t_hunger:['Offer a feed. Crying is often a late hunger sign, so watch for earlier cues next time.'],
- t_tired:['Dim the lights and reduce noise.','Offer a calm, quiet place to settle.'],
- t_diaper:['Check and change the diaper.','Look at the skin for redness.'],
- t_discomfort:['Check clothing for anything tight and feel the neck or back for heat.','Hold upright and burp if you think of gas.'],
- t_over:['Move to a quieter, dimmer room.','Hold gently and limit handling for a while.'],
- t_comfort:['Pick up and hold close, skin to skin if you can.','Sway gently or offer a pacifier.'],
- morningL:'morning', afternoonL:'afternoon', eveningL:'evening', nightL:'night',
- logFeed:'Feeding · {x}', logDiaper:'Diaper · {x}', logSleep:'Sleep · {x}', logCry:'Cry · {p} · {d} · {part}',
- privacy:'Everything stays in this browser. No audio is recorded or analyzed.', safety:'This is a checklist helper, not a medical diagnosis. Call a doctor if you are worried.',
- storageWarning:'Browser storage is unavailable. Entries may be lost on reload.', clear:'Clear this app’s data', confirm:'Delete the name, birth date and all entries from this browser?'
+appTitle:'Cry Tracker', language:'Language', night:'Night mode',
+sub:'Tracking for {name}', subNone:'Add your baby’s name to personalize answers.',
+profile:'Your baby', babyName:'Baby’s first name', namePh:'e.g. Paul', birth:'Birth date (optional)', baby:'your baby', noAge:'not set',
+dash:'Dashboard', lastFeed:'Last feeding', lastDiaper:'Last diaper', awake:'Awake for', sleep24:'Sleep, last 24 h', today:'Cries today',
+chart:'Cries by time of day · last 7 days', morning:'Morning', afternoon:'Afternoon', evening:'Evening', night2:'Night',
+diagTitle:'Why might {name} be crying?', diagIntro:'Answers come from your checklist and logs, not from the sound of the cry.',
+explain:'Explain the latest cry', noCry:'Log a cry first, using the Cry tab, then come back for an explanation.',
+logTitle:'Log an entry', tFeed:'Feeding', tDiaper:'Diaper', tSleep:'Sleep', tCry:'Cry',
+time:'Time', kind:'Type', amount:'Amount (ml, optional)', status:'Status', sleepStart:'Fell asleep', sleepEnd:'Woke up',
+breast:'Breast', bottle:'Bottle', solids:'Solids', wet:'Wet', dirty:'Dirty', both:'Wet and dirty', dry:'Dry',
+pitch:'Pitch', duration:'Duration', pLow:'Low', pMid:'Medium', pHigh:'High', pPierce:'Piercing',
+d1:'Under 1 min', d2:'1–5 min', d3:'5–15 min', d4:'15–30 min', d5:'Over 30 min',
+noticed:'What did you notice?', flagsLegend:'Warning signs',
+c_hunger:'Hands to mouth, rooting or lip smacking', c_tired:'Yawning, eye rubbing or staring away', c_wet:'Diaper feels wet or dirty',
+c_gas:'Pulling legs up, arching back or hard tummy', c_temp:'Seems too hot or too cold', c_over:'Bright lights, noise or lots of handling beforehand', c_held:'Calms down when picked up',
+f_fever:'Fever (38 °C / 100.4 °F or higher) or feels very hot', f_breath:'Trouble breathing or bluish color', f_floppy:'Unusually floppy or hard to wake', f_refuse:'Refuses feeds or vomits repeatedly',
+save:'Save', saveExplain:'Save and explain', saved:'Saved.', deleted:'Entry deleted.',
+recent:'Recent entries', empty:'Nothing logged yet.', del:'Delete',
+errFuture:'That time is in the future.', errOrder:'Wake-up time must be after the sleep start.', errLong:'Sleep can’t be longer than 24 hours.', errTime:'Enter a valid time.',
+ago:'{t} ago', hm:'{h} h {m} min', mn:'{m} min', none:'—',
+head:'Possible reasons for {name}', most:'Most likely', also:'Also possible', because:'Because', tryit:'Try',
+notEnough:'There isn’t enough information yet to suggest a reason for {name}. Check the basics: feeding cues, the diaper, rest and comfort.',
+basis:'Based on your checklist and logs for this cry, not on the sound.',
+pattern:'{name} has logged {n} cries in the {part} this week.',
+urgent:'Warning signs were selected. Contact your doctor or pediatric service now. If {name} has trouble breathing or looks blue, call your emergency number (112 in the EU).',
+urgentYoung:'{name} is under 3 months old: a fever always needs a doctor right away.',
+r_hunger:'{name} might be crying because of hunger.', r_tired:'{name} might be crying because of tiredness.', r_diaper:'{name} might be crying because of a wet or dirty diaper.',
+r_discomfort:'{name} might be crying because something feels uncomfortable.', r_over:'{name} might be crying because of too much stimulation.', r_comfort:'{name} might be crying because they want to be held.',
+e_hungerCue:'You noticed feeding cues.', e_sinceFeed:'The last logged feeding was about {t} before this cry.',
+e_tiredCue:'You noticed signs of tiredness.', e_awake:'{name} had been awake about {t} since the last logged sleep.',
+e_wet:'The diaper felt wet or dirty.', e_diaperOld:'The last logged diaper change was about {t} before this cry.',
+e_gas:'You noticed pulling legs up, arching or a hard tummy.', e_temp:'{name} seemed too hot or too cold.',
+e_intense:'The cry was high-pitched or long, so it’s worth checking for discomfort.',
+e_over:'There was light, noise or lots of handling beforehand.', e_evening:'Evening fussiness is common in young babies.', e_held:'{name} calmed down when picked up.',
+t_hunger:['Offer a feed. Crying is often a late hunger sign, so watch for earlier cues next time.'],
+t_tired:['Dim the lights and reduce noise.','Offer a calm, quiet place to settle.'],
+t_diaper:['Check and change the diaper.','Look at the skin for redness.'],
+t_discomfort:['Check clothing for anything tight and feel the neck or back for heat.','Hold upright and burp if you think of gas.'],
+t_over:['Move to a quieter, dimmer room.','Hold gently and limit handling for a while.'],
+t_comfort:['Pick up and hold close, skin to skin if you can.','Sway gently or offer a pacifier.'],
+morningL:'morning', afternoonL:'afternoon', eveningL:'evening', nightL:'night',
+logFeed:'Feeding · {x}', logDiaper:'Diaper · {x}', logSleep:'Sleep · {x}', logCry:'Cry · {p} · {d} · {part}',
+privacy:'Everything stays in this browser. No audio is recorded or analyzed.', safety:'This is a checklist helper, not a medical diagnosis. Call a doctor if you are worried.',
+storageWarning:'Browser storage is unavailable. Entries may be lost on reload.', clear:'Clear this app’s data', confirm:'Delete the name, birth date and all entries from this browser?'
 },
 fr:{
- appTitle:'Suivi des pleurs', language:'Langue', night:'Mode nuit',
- sub:'Suivi pour {name}', subNone:'Ajoutez le prénom de bébé pour personnaliser les réponses.',
- profile:'Votre bébé', babyName:'Prénom de bébé', namePh:'ex. Paul', birth:'Date de naissance (facultatif)', baby:'votre bébé', noAge:'non renseigné',
- dash:'Tableau de bord', lastFeed:'Dernier repas', lastDiaper:'Dernière couche', awake:'Éveillé depuis', sleep24:'Sommeil, 24 h', today:'Pleurs aujourd’hui',
- chart:'Pleurs par moment de la journée · 7 jours', morning:'Matin', afternoon:'Après-midi', evening:'Soir', night2:'Nuit',
- diagTitle:'Pourquoi {name} pleure ?', diagIntro:'Les réponses viennent de votre liste et de vos notes, pas du son des pleurs.',
- explain:'Expliquer les derniers pleurs', noCry:'Notez d’abord des pleurs dans l’onglet Pleurs, puis revenez ici.',
- logTitle:'Ajouter une entrée', tFeed:'Repas', tDiaper:'Couche', tSleep:'Sommeil', tCry:'Pleurs',
- time:'Heure', kind:'Type', amount:'Quantité (ml, facultatif)', status:'État', sleepStart:'Endormi à', sleepEnd:'Réveillé à',
- breast:'Sein', bottle:'Biberon', solids:'Solides', wet:'Mouillée', dirty:'Sale', both:'Mouillée et sale', dry:'Sèche',
- pitch:'Hauteur', duration:'Durée', pLow:'Grave', pMid:'Moyenne', pHigh:'Aiguë', pPierce:'Perçante',
- d1:'Moins d’1 min', d2:'1–5 min', d3:'5–15 min', d4:'15–30 min', d5:'Plus de 30 min',
- noticed:'Qu’avez-vous remarqué ?', flagsLegend:'Signes d’alerte',
- c_hunger:'Mains à la bouche, recherche du sein ou claquements de lèvres', c_tired:'Bâillements, yeux frottés ou regard fuyant', c_wet:'La couche semble mouillée ou sale',
- c_gas:'Jambes repliées, dos cambré ou ventre dur', c_temp:'A l’air d’avoir trop chaud ou trop froid', c_over:'Lumière vive, bruit ou beaucoup de manipulations avant', c_held:'Se calme quand on le prend dans les bras',
- f_fever:'Fièvre (38 °C ou plus) ou très chaud au toucher', f_breath:'Difficulté à respirer ou teint bleuté', f_floppy:'Anormalement mou ou difficile à réveiller', f_refuse:'Refuse de manger ou vomit à répétition',
- save:'Enregistrer', saveExplain:'Enregistrer et expliquer', saved:'Enregistré.', deleted:'Entrée supprimée.',
- recent:'Entrées récentes', empty:'Rien d’enregistré pour l’instant.', del:'Supprimer',
- errFuture:'Cette heure est dans le futur.', errOrder:'Le réveil doit être après l’endormissement.', errLong:'Le sommeil ne peut pas dépasser 24 heures.', errTime:'Saisissez une heure valide.',
- ago:'il y a {t}', hm:'{h} h {m} min', mn:'{m} min', none:'—',
- head:'Raisons possibles pour {name}', most:'Le plus probable', also:'Aussi possible', because:'Parce que', tryit:'À essayer',
- notEnough:'Il n’y a pas encore assez d’informations pour proposer une raison pour {name}. Vérifiez l’essentiel : signes de faim, couche, repos et réconfort.',
- basis:'D’après votre liste et vos notes pour ces pleurs, pas d’après le son.',
- pattern:'{name} a eu {n} épisodes de pleurs le {part} cette semaine.',
- urgent:'Des signes d’alerte ont été cochés. Contactez dès maintenant votre médecin ou un service pédiatrique. Si {name} respire mal ou paraît bleu, appelez les urgences (112 dans l’UE).',
- urgentYoung:'{name} a moins de 3 mois : une fièvre nécessite toujours un avis médical immédiat.',
- r_hunger:'{name} pleure peut-être à cause de la faim.', r_tired:'{name} pleure peut-être à cause de la fatigue.', r_diaper:'{name} pleure peut-être à cause d’une couche mouillée ou sale.',
- r_discomfort:'{name} pleure peut-être à cause d’un inconfort.', r_over:'{name} pleure peut-être à cause d’un excès de stimulation.', r_comfort:'{name} pleure peut-être à cause d’un besoin de réconfort.',
- e_hungerCue:'Vous avez remarqué des signes de faim.', e_sinceFeed:'Le dernier repas noté remonte à environ {t} avant ces pleurs.',
- e_tiredCue:'Vous avez remarqué des signes de fatigue.', e_awake:'{name} était éveillé depuis environ {t} après le dernier sommeil noté.',
- e_wet:'La couche semblait mouillée ou sale.', e_diaperOld:'Le dernier change noté remonte à environ {t} avant ces pleurs.',
- e_gas:'Vous avez remarqué des jambes repliées, un dos cambré ou un ventre dur.', e_temp:'{name} semblait avoir trop chaud ou trop froid.',
- e_intense:'Les pleurs étaient aigus ou longs : cela vaut la peine de chercher un inconfort.',
- e_over:'Il y avait de la lumière, du bruit ou beaucoup de manipulations avant.', e_evening:'L’agitation du soir est fréquente chez les jeunes bébés.', e_held:'{name} s’est calmé quand on l’a pris dans les bras.',
- t_hunger:['Proposez à manger. Les pleurs sont souvent un signe tardif de faim : repérez les signes plus précoces la prochaine fois.'],
- t_tired:['Baissez la lumière et le bruit.','Proposez un endroit calme pour s’endormir.'],
- t_diaper:['Vérifiez et changez la couche.','Regardez si la peau est rouge.'],
- t_discomfort:['Vérifiez les vêtements trop serrés et touchez la nuque ou le dos pour voir s’il a chaud.','Tenez-le droit et faites-le roter en cas de gaz.'],
- t_over:['Passez dans une pièce plus calme et moins éclairée.','Tenez-le doucement et limitez les manipulations un moment.'],
- t_comfort:['Prenez-le tout contre vous, peau contre peau si possible.','Bercez doucement ou proposez une tétine.'],
- morningL:'matin', afternoonL:'après-midi', eveningL:'soir', nightL:'nuit',
- logFeed:'Repas · {x}', logDiaper:'Couche · {x}', logSleep:'Sommeil · {x}', logCry:'Pleurs · {p} · {d} · {part}',
- privacy:'Tout reste dans ce navigateur. Aucun son n’est enregistré ni analysé.', safety:'Ceci est une aide par liste de contrôle, pas un diagnostic médical. Appelez un médecin en cas d’inquiétude.',
- storageWarning:'Le stockage du navigateur est indisponible. Les entrées peuvent être perdues au rechargement.', clear:'Effacer les données de l’application', confirm:'Supprimer le prénom, la date de naissance et toutes les entrées de ce navigateur ?'
+appTitle:'Suivi des pleurs', language:'Langue', night:'Mode nuit',
+sub:'Suivi pour {name}', subNone:'Ajoutez le prénom de bébé pour personnaliser les réponses.',
+profile:'Votre bébé', babyName:'Prénom de bébé', namePh:'ex. Paul', birth:'Date de naissance (facultatif)', baby:'votre bébé', noAge:'non renseigné',
+dash:'Tableau de bord', lastFeed:'Dernier repas', lastDiaper:'Dernière couche', awake:'Éveillé depuis', sleep24:'Sommeil, 24 h', today:'Pleurs aujourd’hui',
+chart:'Pleurs par moment de la journée · 7 jours', morning:'Matin', afternoon:'Après-midi', evening:'Soir', night2:'Nuit',
+diagTitle:'Pourquoi {name} pleure ?', diagIntro:'Les réponses viennent de votre liste et de vos notes, pas du son des pleurs.',
+explain:'Expliquer les derniers pleurs', noCry:'Notez d’abord des pleurs dans l’onglet Pleurs, puis revenez ici.',
+logTitle:'Ajouter une entrée', tFeed:'Repas', tDiaper:'Couche', tSleep:'Sommeil', tCry:'Pleurs',
+time:'Heure', kind:'Type', amount:'Quantité (ml, facultatif)', status:'État', sleepStart:'Endormi à', sleepEnd:'Réveillé à',
+breast:'Sein', bottle:'Biberon', solids:'Solides', wet:'Mouillée', dirty:'Sale', both:'Mouillée et sale', dry:'Sèche',
+pitch:'Hauteur', duration:'Durée', pLow:'Grave', pMid:'Moyenne', pHigh:'Aiguë', pPierce:'Perçante',
+d1:'Moins d’1 min', d2:'1–5 min', d3:'5–15 min', d4:'15–30 min', d5:'Plus de 30 min',
+noticed:'Qu’avez-vous remarqué ?', flagsLegend:'Signes d’alerte',
+c_hunger:'Mains à la bouche, recherche du sein ou claquements de lèvres', c_tired:'Bâillements, yeux frottés ou regard fuyant', c_wet:'La couche semble mouillée ou sale',
+c_gas:'Jambes repliées, dos cambré ou ventre dur', c_temp:'A l’air d’avoir trop chaud ou trop froid', c_over:'Lumière vive, bruit ou beaucoup de manipulations avant', c_held:'Se calme quand on le prend dans les bras',
+f_fever:'Fièvre (38 °C ou plus) ou très chaud au toucher', f_breath:'Difficulté à respirer ou teint bleuté', f_floppy:'Anormalement mou ou difficile à réveiller', f_refuse:'Refuse de manger ou vomit à répétition',
+save:'Enregistrer', saveExplain:'Enregistrer et expliquer', saved:'Enregistré.', deleted:'Entrée supprimée.',
+recent:'Entrées récentes', empty:'Rien d’enregistré pour l’instant.', del:'Supprimer',
+errFuture:'Cette heure est dans le futur.', errOrder:'Le réveil doit être après l’endormissement.', errLong:'Le sommeil ne peut pas dépasser 24 heures.', errTime:'Saisissez une heure valide.',
+ago:'il y a {t}', hm:'{h} h {m} min', mn:'{m} min', none:'—',
+head:'Raisons possibles pour {name}', most:'Le plus probable', also:'Aussi possible', because:'Parce que', tryit:'À essayer',
+notEnough:'Il n’y a pas encore assez d’informations pour proposer une raison pour {name}. Vérifiez l’essentiel : signes de faim, couche, repos et réconfort.',
+basis:'D’après votre liste et vos notes pour ces pleurs, pas d’après le son.',
+pattern:'{name} a eu {n} épisodes de pleurs le {part} cette semaine.',
+urgent:'Des signes d’alerte ont été cochés. Contactez dès maintenant votre médecin ou un service pédiatrique. Si {name} respire mal ou paraît bleu, appelez les urgences (112 dans l’UE).',
+urgentYoung:'{name} a moins de 3 mois : une fièvre nécessite toujours un avis médical immédiat.',
+r_hunger:'{name} pleure peut-être à cause de la faim.', r_tired:'{name} pleure peut-être à cause de la fatigue.', r_diaper:'{name} pleure peut-être à cause d’une couche mouillée ou sale.',
+r_discomfort:'{name} pleure peut-être à cause d’un inconfort.', r_over:'{name} pleure peut-être à cause d’un excès de stimulation.', r_comfort:'{name} pleure peut-être à cause d’un besoin de réconfort.',
+e_hungerCue:'Vous avez remarqué des signes de faim.', e_sinceFeed:'Le dernier repas noté remonte à environ {t} avant ces pleurs.',
+e_tiredCue:'Vous avez remarqué des signes de fatigue.', e_awake:'{name} était éveillé depuis environ {t} après le dernier sommeil noté.',
+e_wet:'La couche semblait mouillée ou sale.', e_diaperOld:'Le dernier change noté remonte à environ {t} avant ces pleurs.',
+e_gas:'Vous avez remarqué des jambes repliées, un dos cambré ou un ventre dur.', e_temp:'{name} semblait avoir trop chaud ou trop froid.',
+e_intense:'Les pleurs étaient aigus ou longs : cela vaut la peine de chercher un inconfort.',
+e_over:'Il y avait de la lumière, du bruit ou beaucoup de manipulations avant.', e_evening:'L’agitation du soir est fréquente chez les jeunes bébés.', e_held:'{name} s’est calmé quand on l’a pris dans les bras.',
+t_hunger:['Proposez à manger. Les pleurs sont souvent un signe tardif de faim : repérez les signes plus précoces la prochaine fois.'],
+t_tired:['Baissez la lumière et le bruit.','Proposez un endroit calme pour s’endormir.'],
+t_diaper:['Vérifiez et changez la couche.','Regardez si la peau est rouge.'],
+t_discomfort:['Vérifiez les vêtements trop serrés et touchez la nuque ou le dos pour voir s’il a chaud.','Tenez-le droit et faites-le roter en cas de gaz.'],
+t_over:['Passez dans une pièce plus calme et moins éclairée.','Tenez-le doucement et limitez les manipulations un moment.'],
+t_comfort:['Prenez-le tout contre vous, peau contre peau si possible.','Bercez doucement ou proposez une tétine.'],
+morningL:'matin', afternoonL:'après-midi', eveningL:'soir', nightL:'nuit',
+logFeed:'Repas · {x}', logDiaper:'Couche · {x}', logSleep:'Sommeil · {x}', logCry:'Pleurs · {p} · {d} · {part}',
+privacy:'Tout reste dans ce navigateur. Aucun son n’est enregistré ni analysé.', safety:'Ceci est une aide par liste de contrôle, pas un diagnostic médical. Appelez un médecin en cas d’inquiétude.',
+storageWarning:'Le stockage du navigateur est indisponible. Les entrées peuvent être perdues au rechargement.', clear:'Effacer les données de l’application', confirm:'Supprimer le prénom, la date de naissance et toutes les entrées de ce navigateur ?'
 },
 de:{
- appTitle:'Weinen-Tracker', language:'Sprache', night:'Nachtmodus',
- sub:'Protokoll für {name}', subNone:'Trag den Namen deines Babys ein, um die Antworten zu personalisieren.',
- profile:'Dein Baby', babyName:'Vorname des Babys', namePh:'z. B. Paul', birth:'Geburtsdatum (optional)', baby:'dein Baby', noAge:'nicht angegeben',
- dash:'Übersicht', lastFeed:'Letzte Mahlzeit', lastDiaper:'Letzte Windel', awake:'Wach seit', sleep24:'Schlaf, 24 Std.', today:'Weinen heute',
- chart:'Weinen nach Tageszeit · letzte 7 Tage', morning:'Morgen', afternoon:'Nachmittag', evening:'Abend', night2:'Nacht',
- diagTitle:'Warum weint {name}?', diagIntro:'Die Antworten beruhen auf deiner Checkliste und deinen Einträgen, nicht auf dem Klang des Weinens.',
- explain:'Letztes Weinen erklären', noCry:'Trage zuerst im Tab Weinen einen Eintrag ein und komm dann hierher zurück.',
- logTitle:'Eintrag hinzufügen', tFeed:'Mahlzeit', tDiaper:'Windel', tSleep:'Schlaf', tCry:'Weinen',
- time:'Zeit', kind:'Art', amount:'Menge (ml, optional)', status:'Zustand', sleepStart:'Eingeschlafen', sleepEnd:'Aufgewacht',
- breast:'Brust', bottle:'Flasche', solids:'Beikost', wet:'Nass', dirty:'Voll', both:'Nass und voll', dry:'Trocken',
- pitch:'Tonhöhe', duration:'Dauer', pLow:'Tief', pMid:'Mittel', pHigh:'Hoch', pPierce:'Durchdringend',
- d1:'Unter 1 Min.', d2:'1–5 Min.', d3:'5–15 Min.', d4:'15–30 Min.', d5:'Über 30 Min.',
- noticed:'Was ist dir aufgefallen?', flagsLegend:'Warnzeichen',
- c_hunger:'Hände am Mund, Suchen mit dem Mund oder Schmatzen', c_tired:'Gähnen, Augenreiben oder Wegschauen', c_wet:'Windel fühlt sich nass oder voll an',
- c_gas:'Beine angezogen, Rücken gewölbt oder harter Bauch', c_temp:'Wirkt zu warm oder zu kalt', c_over:'Helles Licht, Lärm oder viel Hochnehmen davor', c_held:'Beruhigt sich auf dem Arm',
- f_fever:'Fieber (38 °C oder höher) oder fühlt sich sehr heiß an', f_breath:'Atemprobleme oder bläuliche Hautfarbe', f_floppy:'Ungewöhnlich schlaff oder schwer zu wecken', f_refuse:'Verweigert die Mahlzeit oder erbricht wiederholt',
- save:'Speichern', saveExplain:'Speichern und erklären', saved:'Gespeichert.', deleted:'Eintrag gelöscht.',
- recent:'Letzte Einträge', empty:'Noch nichts eingetragen.', del:'Löschen',
- errFuture:'Diese Zeit liegt in der Zukunft.', errOrder:'Das Aufwachen muss nach dem Einschlafen liegen.', errLong:'Schlaf kann nicht länger als 24 Stunden dauern.', errTime:'Gib eine gültige Zeit ein.',
- ago:'vor {t}', hm:'{h} Std. {m} Min.', mn:'{m} Min.', none:'—',
- head:'Mögliche Gründe für {name}', most:'Am wahrscheinlichsten', also:'Auch möglich', because:'Weil', tryit:'Versuche',
- notEnough:'Es gibt noch nicht genug Informationen, um einen Grund für {name} vorzuschlagen. Prüfe das Wichtigste: Hungerzeichen, Windel, Ruhe und Nähe.',
- basis:'Beruht auf deiner Checkliste und deinen Einträgen zu diesem Weinen, nicht auf dem Klang.',
- pattern:'{name} hat diese Woche {n}-mal am {part} geweint.',
- urgent:'Es wurden Warnzeichen ausgewählt. Kontaktiere jetzt deine Ärztin, deinen Arzt oder den kinderärztlichen Dienst. Wenn {name} schlecht Luft bekommt oder blau aussieht, wähle den Notruf (112 in der EU).',
- urgentYoung:'{name} ist jünger als 3 Monate: Fieber braucht immer sofort ärztliche Hilfe.',
- r_hunger:'{name} weint vielleicht aus Hunger.', r_tired:'{name} weint vielleicht vor Müdigkeit.', r_diaper:'{name} weint vielleicht wegen einer nassen oder vollen Windel.',
- r_discomfort:'{name} weint vielleicht wegen eines Unwohlseins.', r_over:'{name} weint vielleicht wegen zu vieler Reize.', r_comfort:'{name} weint vielleicht, weil es Nähe braucht.',
- e_hungerCue:'Dir sind Hungerzeichen aufgefallen.', e_sinceFeed:'Die letzte eingetragene Mahlzeit lag etwa {t} vor diesem Weinen.',
- e_tiredCue:'Dir sind Anzeichen von Müdigkeit aufgefallen.', e_awake:'{name} war seit dem letzten eingetragenen Schlaf etwa {t} wach.',
- e_wet:'Die Windel fühlte sich nass oder voll an.', e_diaperOld:'Der letzte eingetragene Windelwechsel lag etwa {t} vor diesem Weinen.',
- e_gas:'Dir sind angezogene Beine, ein gewölbter Rücken oder ein harter Bauch aufgefallen.', e_temp:'{name} wirkte zu warm oder zu kalt.',
- e_intense:'Das Weinen war hoch oder lang, daher lohnt sich der Blick auf Unwohlsein.',
- e_over:'Davor gab es Licht, Lärm oder viel Hochnehmen.', e_evening:'Abendliche Unruhe ist bei jungen Babys häufig.', e_held:'{name} beruhigte sich auf dem Arm.',
- t_hunger:['Biete etwas zu trinken an. Weinen ist oft ein spätes Hungerzeichen, achte nächstes Mal auf frühere Hinweise.'],
- t_tired:['Dimme das Licht und verringere den Lärm.','Biete einen ruhigen Ort zum Einschlafen an.'],
- t_diaper:['Prüfe die Windel und wechsle sie.','Schau, ob die Haut gerötet ist.'],
- t_discomfort:['Prüfe auf enge Kleidung und fühle am Nacken oder Rücken, ob es zu warm ist.','Halte dein Baby aufrecht und lass es aufstoßen, falls Blähungen möglich sind.'],
- t_over:['Geh in einen ruhigeren, dunkleren Raum.','Halte dein Baby sanft und lass es eine Weile in Ruhe.'],
- t_comfort:['Nimm dein Baby auf den Arm, wenn möglich mit Hautkontakt.','Wiege sanft oder biete einen Schnuller an.'],
- morningL:'Morgen', afternoonL:'Nachmittag', eveningL:'Abend', nightL:'Nacht',
- logFeed:'Mahlzeit · {x}', logDiaper:'Windel · {x}', logSleep:'Schlaf · {x}', logCry:'Weinen · {p} · {d} · {part}',
- privacy:'Alles bleibt in diesem Browser. Es wird kein Ton aufgenommen oder analysiert.', safety:'Dies ist eine Checklisten-Hilfe, keine medizinische Diagnose. Rufe bei Sorgen eine Ärztin oder einen Arzt an.',
- storageWarning:'Der Browserspeicher ist nicht verfügbar. Einträge können beim Neuladen verloren gehen.', clear:'App-Daten löschen', confirm:'Namen, Geburtsdatum und alle Einträge aus diesem Browser löschen?'
+appTitle:'Weinen-Tracker', language:'Sprache', night:'Nachtmodus',
+sub:'Protokoll für {name}', subNone:'Trag den Namen deines Babys ein, um die Antworten zu personalisieren.',
+profile:'Dein Baby', babyName:'Vorname des Babys', namePh:'z. B. Paul', birth:'Geburtsdatum (optional)', baby:'dein Baby', noAge:'nicht angegeben',
+dash:'Übersicht', lastFeed:'Letzte Mahlzeit', lastDiaper:'Letzte Windel', awake:'Wach seit', sleep24:'Schlaf, 24 Std.', today:'Weinen heute',
+chart:'Weinen nach Tageszeit · letzte 7 Tage', morning:'Morgen', afternoon:'Nachmittag', evening:'Abend', night2:'Nacht',
+diagTitle:'Warum weint {name}?', diagIntro:'Die Antworten beruhen auf deiner Checkliste und deinen Einträgen, nicht auf dem Klang des Weinens.',
+explain:'Letztes Weinen erklären', noCry:'Trage zuerst im Tab Weinen einen Eintrag ein und komm dann hierher zurück.',
+logTitle:'Eintrag hinzufügen', tFeed:'Mahlzeit', tDiaper:'Windel', tSleep:'Schlaf', tCry:'Weinen',
+time:'Zeit', kind:'Art', amount:'Menge (ml, optional)', status:'Zustand', sleepStart:'Eingeschlafen', sleepEnd:'Aufgewacht',
+breast:'Brust', bottle:'Flasche', solids:'Beikost', wet:'Nass', dirty:'Voll', both:'Nass und voll', dry:'Trocken',
+pitch:'Tonhöhe', duration:'Dauer', pLow:'Tief', pMid:'Mittel', pHigh:'Hoch', pPierce:'Durchdringend',
+d1:'Unter 1 Min.', d2:'1–5 Min.', d3:'5–15 Min.', d4:'15–30 Min.', d5:'Über 30 Min.',
+noticed:'Was ist dir aufgefallen?', flagsLegend:'Warnzeichen',
+c_hunger:'Hände am Mund, Suchen mit dem Mund oder Schmatzen', c_tired:'Gähnen, Augenreiben oder Wegschauen', c_wet:'Windel fühlt sich nass oder voll an',
+c_gas:'Beine angezogen, Rücken gewölbt oder harter Bauch', c_temp:'Wirkt zu warm oder zu kalt', c_over:'Helles Licht, Lärm oder viel Hochnehmen davor', c_held:'Beruhigt sich auf dem Arm',
+f_fever:'Fieber (38 °C oder höher) oder fühlt sich sehr heiß an', f_breath:'Atemprobleme oder bläuliche Hautfarbe', f_floppy:'Ungewöhnlich schlaff oder schwer zu wecken', f_refuse:'Verweigert die Mahlzeit oder erbricht wiederholt',
+save:'Speichern', saveExplain:'Speichern und erklären', saved:'Gespeichert.', deleted:'Eintrag gelöscht.',
+recent:'Letzte Einträge', empty:'Noch nichts eingetragen.', del:'Löschen',
+errFuture:'Diese Zeit liegt in der Zukunft.', errOrder:'Das Aufwachen muss nach dem Einschlafen liegen.', errLong:'Schlaf kann nicht länger als 24 Stunden dauern.', errTime:'Gib eine gültige Zeit ein.',
+ago:'vor {t}', hm:'{h} Std. {m} Min.', mn:'{m} Min.', none:'—',
+head:'Mögliche Gründe für {name}', most:'Am wahrscheinlichsten', also:'Auch möglich', because:'Weil', tryit:'Versuche',
+notEnough:'Es gibt noch nicht genug Informationen, um einen Grund für {name} vorzuschlagen. Prüfe das Wichtigste: Hungerzeichen, Windel, Ruhe und Nähe.',
+basis:'Beruht auf deiner Checkliste und deinen Einträgen zu diesem Weinen, nicht auf dem Klang.',
+pattern:'{name} hat diese Woche {n}-mal am {part} geweint.',
+urgent:'Es wurden Warnzeichen ausgewählt. Kontaktiere jetzt deine Ärztin, deinen Arzt oder den kinderärztlichen Dienst. Wenn {name} schlecht Luft bekommt oder blau aussieht, wähle den Notruf (112 in der EU).',
+urgentYoung:'{name} ist jünger als 3 Monate: Fieber braucht immer sofort ärztliche Hilfe.',
+r_hunger:'{name} weint vielleicht aus Hunger.', r_tired:'{name} weint vielleicht vor Müdigkeit.', r_diaper:'{name} weint vielleicht wegen einer nassen oder vollen Windel.',
+r_discomfort:'{name} weint vielleicht wegen eines Unwohlseins.', r_over:'{name} weint vielleicht wegen zu vieler Reize.', r_comfort:'{name} weint vielleicht, weil es Nähe braucht.',
+e_hungerCue:'Dir sind Hungerzeichen aufgefallen.', e_sinceFeed:'Die letzte eingetragene Mahlzeit lag etwa {t} vor diesem Weinen.',
+e_tiredCue:'Dir sind Anzeichen von Müdigkeit aufgefallen.', e_awake:'{name} war seit dem letzten eingetragenen Schlaf etwa {t} wach.',
+e_wet:'Die Windel fühlte sich nass oder voll an.', e_diaperOld:'Der letzte eingetragene Windelwechsel lag etwa {t} vor diesem Weinen.',
+e_gas:'Dir sind angezogene Beine, ein gewölbter Rücken oder ein harter Bauch aufgefallen.', e_temp:'{name} wirkte zu warm oder zu kalt.',
+e_intense:'Das Weinen war hoch oder lang, daher lohnt sich der Blick auf Unwohlsein.',
+e_over:'Davor gab es Licht, Lärm oder viel Hochnehmen.', e_evening:'Abendliche Unruhe ist bei jungen Babys häufig.', e_held:'{name} beruhigte sich auf dem Arm.',
+t_hunger:['Biete etwas zu trinken an. Weinen ist oft ein spätes Hungerzeichen, achte nächstes Mal auf frühere Hinweise.'],
+t_tired:['Dimme das Licht und verringere den Lärm.','Biete einen ruhigen Ort zum Einschlafen an.'],
+t_diaper:['Prüfe die Windel und wechsle sie.','Schau, ob die Haut gerötet ist.'],
+t_discomfort:['Prüfe auf enge Kleidung und fühle am Nacken oder Rücken, ob es zu warm ist.','Halte dein Baby aufrecht und lass es aufstoßen, falls Blähungen möglich sind.'],
+t_over:['Geh in einen ruhigeren, dunkleren Raum.','Halte dein Baby sanft und lass es eine Weile in Ruhe.'],
+t_comfort:['Nimm dein Baby auf den Arm, wenn möglich mit Hautkontakt.','Wiege sanft oder biete einen Schnuller an.'],
+morningL:'Morgen', afternoonL:'Nachmittag', eveningL:'Abend', nightL:'Nacht',
+logFeed:'Mahlzeit · {x}', logDiaper:'Windel · {x}', logSleep:'Schlaf · {x}', logCry:'Weinen · {p} · {d} · {part}',
+privacy:'Alles bleibt in diesem Browser. Es wird kein Ton aufgenommen oder analysiert.', safety:'Dies ist eine Checklisten-Hilfe, keine medizinische Diagnose. Rufe bei Sorgen eine Ärztin oder einen Arzt an.',
+storageWarning:'Der Browserspeicher ist nicht verfügbar. Einträge können beim Neuladen verloren gehen.', clear:'App-Daten löschen', confirm:'Namen, Geburtsdatum und alle Einträge aus diesem Browser löschen?'
 }};
 
 const KEY = 'cry-tracker.v1';
@@ -333,404 +415,726 @@ const PARTS = ['morning','afternoon','evening','night'];
 const FEED_LIMIT = [120,150,180,210,270];
 const AWAKE_LIMIT = [60,90,120,150,210];
 const MIN = 60000, DAY = 86400000;
-
 const $ = id => document.getElementById(id);
 const themeQuery = matchMedia('(prefers-color-scheme: dark)');
 let storageOK = true;
 
 function defaults() {
-  const pref = (navigator.languages || [navigator.language]).map(x => String(x).slice(0,2).toLowerCase()).find(x => LANGS.includes(x));
-  return {lang: pref || 'en', theme: null, name: '', dob: '', logs: []};
+const pref = (navigator.languages || [navigator.language]).map(x => String(x).slice(0,2).toLowerCase()).find(x => LANGS.includes(x));
+return {lang: pref || 'en', theme: null, name: '', dob: '', logs: []};
 }
-
 function cleanLog(e) {
-  if (!e || !Number.isFinite(e.t) || e.t <= 0 || e.t > 8.64e15) return null;
-  const base = {id: String(e.id || e.t + Math.random()).slice(0,40), type: e.type, t: e.t};
-  if (e.type === 'feed' && FEED_KIND.includes(e.kind)) {
-    base.kind = e.kind;
-    if (Number.isFinite(e.ml) && e.ml >= 0 && e.ml <= 500) base.ml = e.ml;
-    return base;
-  }
-  if (e.type === 'diaper' && DIAPER.includes(e.status)) { base.status = e.status; return base; }
-  if (e.type === 'sleep' && Number.isFinite(e.end) && e.end > e.t && e.end - e.t <= DAY) { base.end = e.end; return base; }
-  if (e.type === 'cry' && PITCH.includes(e.pitch) && DUR.includes(e.dur)) {
-    base.pitch = e.pitch; base.dur = e.dur;
-    base.checks = Array.isArray(e.checks) ? e.checks.filter(x => CHECKS.includes(x)) : [];
-    base.flags = Array.isArray(e.flags) ? e.flags.filter(x => FLAGS.includes(x)) : [];
-    return base;
-  }
-  return null;
+if (!e || !Number.isFinite(e.t) || e.t <= 0 || e.t > 8.64e15) return null;
+const base = {id: String(e.id || e.t + Math.random()).slice(0,40), type: e.type, t: e.t};
+if (e.type === 'feed' && FEED_KIND.includes(e.kind)) {
+base.kind = e.kind;
+if (Number.isFinite(e.ml) && e.ml >= 0 && e.ml <= 500) base.ml = e.ml;
+return base;
 }
-
+if (e.type === 'diaper' && DIAPER.includes(e.status)) { base.status = e.status; return base; }
+if (e.type === 'sleep' && Number.isFinite(e.end) && e.end > e.t && e.end - e.t <= DAY) { base.end = e.end; return base; }
+if (e.type === 'cry' && PITCH.includes(e.pitch) && DUR.includes(e.dur)) {
+base.pitch = e.pitch; base.dur = e.dur;
+base.checks = Array.isArray(e.checks) ? e.checks.filter(x => CHECKS.includes(x)) : [];
+base.flags = Array.isArray(e.flags) ? e.flags.filter(x => FLAGS.includes(x)) : [];
+return base;
+}
+return null;
+}
 function load() {
-  const m = defaults();
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-    if (LANGS.includes(s.lang)) m.lang = s.lang;
-    if (s.theme === 'dark' || s.theme === 'light') m.theme = s.theme;
-    if (typeof s.name === 'string') m.name = s.name.trim().slice(0,40);
-    if (typeof s.dob === 'string') m.dob = s.dob;
-    if (Array.isArray(s.logs)) m.logs = s.logs.map(cleanLog).filter(Boolean).slice(0,500);
-  } catch (e) { if (e.name !== 'SyntaxError') storageOK = false; }
-  return m;
+const m = defaults();
+try {
+const s = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+if (LANGS.includes(s.lang)) m.lang = s.lang;
+if (s.theme === 'dark' || s.theme === 'light') m.theme = s.theme;
+if (typeof s.name === 'string') m.name = s.name.trim().slice(0,40);
+if (typeof s.dob === 'string') m.dob = s.dob;
+if (Array.isArray(s.logs)) m.logs = s.logs.map(cleanLog).filter(Boolean).slice(0,500);
+} catch (e) { if (e.name !== 'SyntaxError') storageOK = false; }
+return m;
 }
-
 let model = load();
 let diagId = null;
 let tab = 'feed';
 const t = k => L[model.lang][k];
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 const who = () => model.name || t('baby');
-
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(model)); } catch (e) { storageOK = false; }
-  $('storageWarning').hidden = storageOK;
+try { localStorage.setItem(KEY, JSON.stringify(model)); } catch (e) { storageOK = false; }
+$('storageWarning').hidden = storageOK;
 }
-
-/* ---------- date helpers ---------- */
 function toInput(ts) {
-  const d = new Date(ts - new Date(ts).getTimezoneOffset() * MIN);
-  return d.toISOString().slice(0,16);
+const d = new Date(ts - new Date(ts).getTimezoneOffset() * MIN);
+return d.toISOString().slice(0,16);
 }
 function fromInput(v) { const ms = new Date(v).getTime(); return Number.isFinite(ms) ? ms : null; }
 function todayStr() {
-  const n = new Date();
-  return [n.getFullYear(), String(n.getMonth()+1).padStart(2,'0'), String(n.getDate()).padStart(2,'0')].join('-');
+const n = new Date();
+return [n.getFullYear(), String(n.getMonth()+1).padStart(2,'0'), String(n.getDate()).padStart(2,'0')].join('-');
 }
 function calDate(v) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith('0000')) return null;
-  const d = new Date(v + 'T00:00:00Z');
-  return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === v ? d : null;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith('0000')) return null;
+const d = new Date(v + 'T00:00:00Z');
+return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === v ? d : null;
 }
 function ageDays(now) {
-  const b = calDate(model.dob), n = calDate(now || todayStr());
-  if (!b || !n || b > n) return null;
-  return Math.round((n - b) / DAY);
+const b = calDate(model.dob), n = calDate(now || todayStr());
+if (!b || !n || b > n) return null;
+return Math.round((n - b) / DAY);
 }
 function band(days) {
-  if (days === null) return 2;
-  if (days < 28) return 0;
-  if (days < 91) return 1;
-  if (days < 183) return 2;
-  if (days < 365) return 3;
-  return 4;
+if (days === null) return 2;
+if (days < 28) return 0;
+if (days < 91) return 1;
+if (days < 183) return 2;
+if (days < 365) return 3;
+return 4;
 }
 function part(ts) {
-  const h = new Date(ts).getHours();
-  return h >= 6 && h < 12 ? 'morning' : h < 17 && h >= 12 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night';
+const h = new Date(ts).getHours();
+return h >= 6 && h < 12 ? 'morning' : h < 17 && h >= 12 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night';
 }
 function dur(min) {
-  min = Math.max(0, Math.round(min));
-  return min < 60 ? fill(t('mn'), {m: min}) : fill(t('hm'), {h: Math.floor(min/60), m: min % 60});
+min = Math.max(0, Math.round(min));
+return min < 60 ? fill(t('mn'), {m: min}) : fill(t('hm'), {h: Math.floor(min/60), m: min % 60});
 }
-
-/* ---------- diagnosis (pure logic) ---------- */
 function diagnose(m, cry, now) {
-  const logs = m.logs;
-  const days = (function () {
-    const b = calDate(m.dob), n = calDate(toInput(cry.t).slice(0,10));
-    return b && n && b <= n ? Math.round((n - b) / DAY) : null;
-  }());
-  const bd = band(days);
-  const before = type => logs.filter(e => e.type === type && (type === 'sleep' ? e.end : e.t) <= cry.t)
-    .sort((a, b) => (type === 'sleep' ? b.end - a.end : b.t - a.t))[0];
-  const feed = before('feed'), diaper = before('diaper'), sleep = before('sleep');
-  const minsSince = (ts) => ts && cry.t - ts <= DAY ? (cry.t - ts) / MIN : null;
-  const sinceFeed = feed ? minsSince(feed.t) : null;
-  const sinceDiaper = diaper ? minsSince(diaper.t) : null;
-  const awake = sleep ? minsSince(sleep.end) : null;
-  const has = k => cry.checks.includes(k);
-  const intense = cry.pitch === 'piercing' || cry.dur === 'd5' || (cry.pitch === 'high' && cry.dur === 'd4');
-  const evening = part(cry.t) === 'evening';
-  const sc = {hunger:{s:0,ev:[]}, tired:{s:0,ev:[]}, diaper:{s:0,ev:[]}, discomfort:{s:0,ev:[]}, over:{s:0,ev:[]}, comfort:{s:0,ev:[]}};
-  const add = (k, pts, key, tt) => { sc[k].s += pts; sc[k].ev.push({k: key, t: tt}); };
-
-  if (has('hunger')) add('hunger', 3, 'e_hungerCue');
-  if (sinceFeed !== null && sinceFeed > FEED_LIMIT[bd]) add('hunger', 2, 'e_sinceFeed', dur(sinceFeed));
-  if (has('tired')) add('tired', 3, 'e_tiredCue');
-  if (awake !== null && awake > AWAKE_LIMIT[bd]) add('tired', 2, 'e_awake', dur(awake));
-  if (has('wet')) add('diaper', 3, 'e_wet');
-  if (sinceDiaper !== null && sinceDiaper > 180) add('diaper', 1.5, 'e_diaperOld', dur(sinceDiaper));
-  if (has('gas')) add('discomfort', 3, 'e_gas');
-  if (has('temp')) add('discomfort', 3, 'e_temp');
-  if (intense) add('discomfort', 1, 'e_intense');
-  if (has('over')) add('over', 3, 'e_over');
-  if (evening && days !== null && days < 120 && sc.over.s > 0) add('over', 1, 'e_evening');
-  if (has('held')) add('comfort', 3, 'e_held');
-
-  const reasons = Object.keys(sc).filter(k => sc[k].s > 0)
-    .sort((a, b) => sc[b].s - sc[a].s).slice(0, 3)
-    .map(k => ({key: k, score: sc[k].s, evidence: sc[k].ev}));
-
-  const weekAgo = cry.t - 7 * DAY;
-  const samePart = logs.filter(e => e.type === 'cry' && e.t >= weekAgo && e.t <= cry.t && part(e.t) === part(cry.t)).length;
-  return {reasons, flags: cry.flags, pattern: samePart >= 3 ? {n: samePart, part: part(cry.t)} : null, young: days !== null && days < 91, intense};
+const logs = m.logs;
+const days = (function () {
+const b = calDate(m.dob), n = calDate(toInput(cry.t).slice(0,10));
+return b && n && b <= n ? Math.round((n - b) / DAY) : null;
+}());
+const bd = band(days);
+const before = type => logs.filter(e => e.type === type && (type === 'sleep' ? e.end : e.t) <= cry.t)
+.sort((a, b) => (type === 'sleep' ? b.end - a.end : b.t - a.t))[0];
+const feed = before('feed'), diaper = before('diaper'), sleep = before('sleep');
+const minsSince = (ts) => ts && cry.t - ts <= DAY ? (cry.t - ts) / MIN : null;
+const sinceFeed = feed ? minsSince(feed.t) : null;
+const sinceDiaper = diaper ? minsSince(diaper.t) : null;
+const awake = sleep ? minsSince(sleep.end) : null;
+const has = k => cry.checks.includes(k);
+const intense = cry.pitch === 'piercing' || cry.dur === 'd5' || (cry.pitch === 'high' && cry.dur === 'd4');
+const evening = part(cry.t) === 'evening';
+const sc = {hunger:{s:0,ev:[]}, tired:{s:0,ev:[]}, diaper:{s:0,ev:[]}, discomfort:{s:0,ev:[]}, over:{s:0,ev:[]}, comfort:{s:0,ev:[]}};
+const add = (k, pts, key, tt) => { sc[k].s += pts; sc[k].ev.push({k: key, t: tt}); };
+if (has('hunger')) add('hunger', 3, 'e_hungerCue');
+if (sinceFeed !== null && sinceFeed > FEED_LIMIT[bd]) add('hunger', 2, 'e_sinceFeed', dur(sinceFeed));
+if (has('tired')) add('tired', 3, 'e_tiredCue');
+if (awake !== null && awake > AWAKE_LIMIT[bd]) add('tired', 2, 'e_awake', dur(awake));
+if (has('wet')) add('diaper', 3, 'e_wet');
+if (sinceDiaper !== null && sinceDiaper > 180) add('diaper', 1.5, 'e_diaperOld', dur(sinceDiaper));
+if (has('gas')) add('discomfort', 3, 'e_gas');
+if (has('temp')) add('discomfort', 3, 'e_temp');
+if (intense) add('discomfort', 1, 'e_intense');
+if (has('over')) add('over', 3, 'e_over');
+if (evening && days !== null && days < 120 && sc.over.s > 0) add('over', 1, 'e_evening');
+if (has('held')) add('comfort', 3, 'e_held');
+const reasons = Object.keys(sc).filter(k => sc[k].s > 0)
+.sort((a, b) => sc[b].s - sc[a].s).slice(0, 3)
+.map(k => ({key: k, score: sc[k].s, evidence: sc[k].ev}));
+const weekAgo = cry.t - 7 * DAY;
+const samePart = logs.filter(e => e.type === 'cry' && e.t >= weekAgo && e.t <= cry.t && part(e.t) === part(cry.t)).length;
+return {reasons, flags: cry.flags, pattern: samePart >= 3 ? {n: samePart, part: part(cry.t)} : null, young: days !== null && days < 91, intense};
 }
-
-/* ---------- rendering ---------- */
 function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined) n.textContent = text;
-  return n;
+const n = document.createElement(tag);
+if (cls) n.className = cls;
+if (text !== undefined) n.textContent = text;
+return n;
 }
-
 function renderAge() {
-  const d = ageDays();
-  $('dob').max = todayStr();
-  if (d === null) { $('age').textContent = t('noAge'); return; }
-  let value = d, unit = 'day';
-  if (d >= 28) { value = Math.floor(d / 7); unit = 'week'; }
-  if (d >= 91) { value = Math.floor(d / 30.44); unit = 'month'; }
-  if (d >= 730) { value = Math.floor(d / 365.25); unit = 'year'; }
-  $('age').textContent = new Intl.NumberFormat(model.lang, {style:'unit', unit: unit, unitDisplay:'long'}).format(value);
+const d = ageDays();
+$('dob').max = todayStr();
+if (d === null) { $('age').textContent = t('noAge'); $('ageChip').hidden = true; return; }
+let value = d, unit = 'day';
+if (d >= 28) { value = Math.floor(d / 7); unit = 'week'; }
+if (d >= 91) { value = Math.floor(d / 30.44); unit = 'month'; }
+if (d >= 730) { value = Math.floor(d / 365.25); unit = 'year'; }
+const txt = new Intl.NumberFormat(model.lang, {style:'unit', unit: unit, unitDisplay:'long'}).format(value);
+$('age').textContent = txt; $('ageChip').textContent = txt; $('ageChip').hidden = false;
 }
-
 function agoText(ts, now) {
-  if (!ts) return t('none');
-  return fill(t('ago'), {t: dur((now - ts) / MIN)});
+if (!ts) return t('none');
+return fill(t('ago'), {t: dur((now - ts) / MIN)});
 }
-
 function renderTiles() {
-  const now = Date.now();
-  const last = type => model.logs.filter(e => e.type === type && e.t <= now).sort((a,b) => b.t - a.t)[0];
-  const f = last('feed'), d = last('diaper');
-  const s = model.logs.filter(e => e.type === 'sleep' && e.end <= now).sort((a,b) => b.end - a.end)[0];
-  let sleepMs = 0;
-  model.logs.filter(e => e.type === 'sleep').forEach(e => {
-    const a = Math.max(e.t, now - DAY), b = Math.min(e.end, now);
-    if (b > a) sleepMs += b - a;
-  });
-  const midnight = new Date(); midnight.setHours(0,0,0,0);
-  const today = model.logs.filter(e => e.type === 'cry' && e.t >= midnight.getTime() && e.t <= now).length;
-  const items = [
-    [t('lastFeed'), f ? agoText(f.t, now) : t('none'), f ? t(f.kind) + (f.ml ? ' · ' + f.ml + ' ml' : '') : ''],
-    [t('lastDiaper'), d ? agoText(d.t, now) : t('none'), d ? t(d.status) : ''],
-    [t('awake'), s ? dur((now - s.end) / MIN) : t('none'), ''],
-    [t('sleep24'), sleepMs ? dur(sleepMs / MIN) : t('none'), ''],
-    [t('today'), String(today), '']
-  ];
-  $('tiles').replaceChildren(...items.map(i => {
-    const tile = el('div', 'tile');
-    tile.append(el('small', '', i[0]), el('strong', '', i[1]));
-    if (i[2]) tile.append(el('span', '', i[2]));
-    return tile;
-  }));
+const now = Date.now();
+const last = type => model.logs.filter(e => e.type === type && e.t <= now).sort((a,b) => b.t - a.t)[0];
+const f = last('feed'), d = last('diaper');
+const s = model.logs.filter(e => e.type === 'sleep' && e.end <= now).sort((a,b) => b.end - a.end)[0];
+let sleepMs = 0;
+model.logs.filter(e => e.type === 'sleep').forEach(e => {
+const a = Math.max(e.t, now - DAY), b = Math.min(e.end, now);
+if (b > a) sleepMs += b - a;
+});
+const midnight = new Date(); midnight.setHours(0,0,0,0);
+const today = model.logs.filter(e => e.type === 'cry' && e.t >= midnight.getTime() && e.t <= now).length;
+const items = [
+[t('lastFeed'), f ? agoText(f.t, now) : t('none'), f ? t(f.kind) + (f.ml ? ' · ' + f.ml + ' ml' : '') : ''],
+[t('lastDiaper'), d ? agoText(d.t, now) : t('none'), d ? t(d.status) : ''],
+[t('awake'), s ? dur((now - s.end) / MIN) : t('none'), ''],
+[t('sleep24'), sleepMs ? dur(sleepMs / MIN) : t('none'), ''],
+[t('today'), String(today), '']
+];
+$('tiles').replaceChildren(...items.map(i => {
+const tile = el('div', 'tile');
+tile.append(el('small', '', i[0]), el('strong', '', i[1]));
+if (i[2]) tile.append(el('span', '', i[2]));
+return tile;
+}));
 }
-
 function renderBars() {
-  const since = Date.now() - 7 * DAY;
-  const counts = {morning:0, afternoon:0, evening:0, night:0};
-  model.logs.filter(e => e.type === 'cry' && e.t >= since && e.t <= Date.now()).forEach(e => { counts[part(e.t)]++; });
-  const max = Math.max(1, ...Object.values(counts));
-  const labels = {morning: t('morning'), afternoon: t('afternoon'), evening: t('evening'), night: t('night2')};
-  $('bars').replaceChildren(...PARTS.map(p => {
-    const row = el('div', 'barrow');
-    const track = el('div', 'track'), bar = el('div', 'fill');
-    bar.style.width = (counts[p] / max * 100) + '%';
-    track.append(bar);
-    row.append(el('span', '', labels[p]), track, el('strong', '', String(counts[p])));
-    return row;
-  }));
+const since = Date.now() - 7 * DAY;
+const counts = {morning:0, afternoon:0, evening:0, night:0};
+model.logs.filter(e => e.type === 'cry' && e.t >= since && e.t <= Date.now()).forEach(e => { counts[part(e.t)]++; });
+const max = Math.max(1, ...Object.values(counts));
+const labels = {morning: t('morning'), afternoon: t('afternoon'), evening: t('evening'), night: t('night2')};
+$('bars').replaceChildren(...PARTS.map(p => {
+const row = el('div', 'barrow');
+const track = el('div', 'track'), bar = el('div', 'fill');
+bar.style.width = (counts[p] / max * 100) + '%';
+track.append(bar);
+row.append(el('span', '', labels[p]), track, el('strong', '', String(counts[p])));
+return row;
+}));
 }
-
 function describe(e) {
-  if (e.type === 'feed') return fill(t('logFeed'), {x: t(e.kind) + (e.ml ? ' · ' + e.ml + ' ml' : '')});
-  if (e.type === 'diaper') return fill(t('logDiaper'), {x: t(e.status)});
-  if (e.type === 'sleep') return fill(t('logSleep'), {x: dur((e.end - e.t) / MIN)});
-  const pmap = {low:'pLow', mid:'pMid', high:'pHigh', piercing:'pPierce'};
-  return fill(t('logCry'), {p: t(pmap[e.pitch]), d: t(e.dur), part: t(part(e.t) + 'L')});
+if (e.type === 'feed') return fill(t('logFeed'), {x: t(e.kind) + (e.ml ? ' · ' + e.ml + ' ml' : '')});
+if (e.type === 'diaper') return fill(t('logDiaper'), {x: t(e.status)});
+if (e.type === 'sleep') return fill(t('logSleep'), {x: dur((e.end - e.t) / MIN)});
+const pmap = {low:'pLow', mid:'pMid', high:'pHigh', piercing:'pPierce'};
+return fill(t('logCry'), {p: t(pmap[e.pitch]), d: t(e.dur), part: t(part(e.t) + 'L')});
 }
-
 function renderTimeline() {
-  const fmt = new Intl.DateTimeFormat(model.lang, {dateStyle:'medium', timeStyle:'short'});
-  const rows = model.logs.slice().sort((a,b) => b.t - a.t).slice(0, 40).map(e => {
-    const li = el('li');
-    const box = el('div');
-    const time = el('time', '', fmt.format(e.t));
-    time.dateTime = new Date(e.t).toISOString();
-    box.append(el('span', '', describe(e)), time);
-    const del = el('button', 'btn secondary small', t('del'));
-    del.type = 'button';
-    del.setAttribute('aria-label', t('del') + ': ' + describe(e));
-    del.onclick = () => removeLog(e.id);
-    li.append(box, del);
-    return li;
-  });
-  $('timeline').replaceChildren(...rows);
-  $('empty').hidden = model.logs.length > 0;
+const fmt = new Intl.DateTimeFormat(model.lang, {dateStyle:'medium', timeStyle:'short'});
+const rows = model.logs.slice().sort((a,b) => b.t - a.t).slice(0, 40).map(e => {
+const li = el('li');
+const box = el('div');
+const time = el('time', '', fmt.format(e.t));
+time.dateTime = new Date(e.t).toISOString();
+box.append(el('span', '', describe(e)), time);
+const del = el('button', 'btn secondary small', t('del'));
+del.type = 'button';
+del.setAttribute('aria-label', t('del') + ': ' + describe(e));
+del.onclick = () => removeLog(e.id);
+li.append(box, del);
+return li;
+});
+$('timeline').replaceChildren(...rows);
+$('empty').hidden = model.logs.length > 0;
 }
-
 function renderChecklists() {
-  const build = (id, keys, prefix, name) => {
-    const old = {};
-    document.querySelectorAll('#' + id + ' input').forEach(i => { old[i.value] = i.checked; });
-    const legend = $(id).querySelector('legend');
-    const nodes = keys.map(k => {
-      const label = el('label', 'check');
-      const box = el('input'); box.type = 'checkbox'; box.name = name; box.value = k; box.checked = !!old[k];
-      label.append(box, el('span', '', t(prefix + k)));
-      return label;
-    });
-    $(id).replaceChildren(legend, ...nodes);
-  };
-  build('checks', CHECKS, 'c_', 'checks');
-  build('flags', FLAGS, 'f_', 'flags');
+const build = (id, keys, prefix, name) => {
+const old = {};
+document.querySelectorAll('#' + id + ' input').forEach(i => { old[i.value] = i.checked; });
+const legend = $(id).querySelector('legend');
+const nodes = keys.map(k => {
+const label = el('label', 'check');
+const box = el('input'); box.type = 'checkbox'; box.name = name; box.value = k; box.checked = !!old[k];
+label.append(box, el('span', '', t(prefix + k)));
+return label;
+});
+$(id).replaceChildren(legend, ...nodes);
+};
+build('checks', CHECKS, 'c_', 'checks');
+build('flags', FLAGS, 'f_', 'flags');
 }
-
 function renderAnswer() {
-  const box = $('answer');
-  box.replaceChildren();
-  $('diagTitle').textContent = fill(t('diagTitle'), {name: who()});
-  if (!diagId) return;
-  const cry = model.logs.find(e => e.id === diagId && e.type === 'cry');
-  if (!cry) { diagId = null; return; }
-  const v = {name: who()};
-  const r = diagnose(model, cry, Date.now());
-
-  if (r.flags.length) {
-    const a = el('div', 'alert');
-    a.setAttribute('role', 'alert');
-    a.append(el('p', '', fill(t('urgent'), v)));
-    if (r.young) a.append(el('p', '', fill(t('urgentYoung'), v)));
-    box.append(a);
-  }
-  if (!r.reasons.length) {
-    box.append(el('p', '', fill(t('notEnough'), v)));
-  } else {
-    box.append(el('h3', '', fill(t('head'), v)));
-    r.reasons.forEach((x, i) => {
-      const card = el('div', 'reason');
-      card.append(el('div', 'tag', i === 0 ? t('most') : t('also')), el('h3', '', fill(t('r_' + x.key), v)));
-      card.append(el('b', '', t('because')));
-      const ul = el('ul');
-      x.evidence.forEach(ev => ul.append(el('li', '', fill(t(ev.k), {name: who(), t: ev.t || ''}))));
-      card.append(ul, el('b', '', t('tryit')));
-      const tips = el('ul');
-      t('t_' + x.key).forEach(tp => tips.append(el('li', '', tp)));
-      card.append(tips);
-      box.append(card);
-    });
-    box.append(el('p', 'hint', t('basis')));
-  }
-  if (r.pattern) box.append(el('p', 'hint', fill(t('pattern'), {name: who(), n: r.pattern.n, part: t(r.pattern.part + 'L')})));
+const box = $('answer');
+box.replaceChildren();
+$('diagTitle').textContent = fill(t('diagTitle'), {name: who()});
+if (!diagId) return;
+const cry = model.logs.find(e => e.id === diagId && e.type === 'cry');
+if (!cry) { diagId = null; return; }
+const v = {name: who()};
+const r = diagnose(model, cry, Date.now());
+if (r.flags.length) {
+const a = el('div', 'alert');
+a.setAttribute('role', 'alert');
+a.append(el('p', '', fill(t('urgent'), v)));
+if (r.young) a.append(el('p', '', fill(t('urgentYoung'), v)));
+box.append(a);
 }
-
+if (!r.reasons.length) {
+box.append(el('p', '', fill(t('notEnough'), v)));
+} else {
+box.append(el('h3', '', fill(t('head'), v)));
+r.reasons.forEach((x, i) => {
+const card = el('div', 'reason');
+card.append(el('div', 'tag', i === 0 ? t('most') : t('also')), el('h3', '', fill(t('r_' + x.key), v)));
+card.append(el('b', '', t('because')));
+const ul = el('ul');
+x.evidence.forEach(ev => ul.append(el('li', '', fill(t(ev.k), {name: who(), t: ev.t || ''}))));
+card.append(ul, el('b', '', t('tryit')));
+const tips = el('ul');
+t('t_' + x.key).forEach(tp => tips.append(el('li', '', tp)));
+card.append(tips);
+box.append(card);
+});
+box.append(el('p', 'hint', t('basis')));
+}
+if (r.pattern) box.append(el('p', 'hint', fill(t('pattern'), {name: who(), n: r.pattern.n, part: t(r.pattern.part + 'L')})));
+}
 function renderAll() {
-  document.documentElement.lang = model.lang;
-  document.documentElement.dataset.theme = (model.theme ? model.theme === 'dark' : themeQuery.matches) ? 'dark' : 'light';
-  $('theme').setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
-  $('themeColor').content = document.documentElement.dataset.theme === 'dark' ? '#111c19' : '#f5f7f2';
-  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
-  document.querySelectorAll('[data-ph]').forEach(n => { n.placeholder = t(n.dataset.ph); });
-  $('lang').value = model.lang;
-  $('heading').textContent = t('appTitle');
-  $('subline').textContent = model.name ? fill(t('sub'), {name: model.name}) : t('subNone');
-  document.title = (model.name ? model.name + ' · ' : '') + t('appTitle');
-  $('storageWarning').hidden = storageOK;
-  renderChecklists(); renderAge(); renderTiles(); renderBars(); renderTimeline(); renderAnswer();
+document.documentElement.lang = model.lang;
+document.documentElement.dataset.theme = (model.theme ? model.theme === 'dark' : themeQuery.matches) ? 'dark' : 'light';
+$('theme').setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+$('themeColor').content = document.documentElement.dataset.theme === 'dark' ? '#111c19' : '#f5f7f2';
+document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+document.querySelectorAll('[data-ph]').forEach(n => { n.placeholder = t(n.dataset.ph); });
+$('lang').value = model.lang;
+document.title = (model.name ? model.name + ' · ' : '') + t('appTitle');
+$('storageWarning').hidden = storageOK;
+renderChecklists(); renderAge(); renderTiles(); renderBars(); renderTimeline(); renderAnswer(); renderHome();
 }
-
-/* ---------- actions ---------- */
 function say(text, isError) {
-  $('msg').textContent = text;
-  $('msg').className = 'msg' + (isError ? ' error' : '');
+$('msg').textContent = text;
+$('msg').className = 'msg' + (isError ? ' error' : '');
 }
-
 function addLog(entry) {
-  entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  model.logs.unshift(entry);
-  model.logs = model.logs.slice(0, 500);
-  save();
-  return entry;
+entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+model.logs.unshift(entry);
+model.logs = model.logs.slice(0, 500);
+save();
+return entry;
 }
-
 function removeLog(id) {
-  model.logs = model.logs.filter(e => e.id !== id);
-  if (diagId === id) diagId = null;
-  save(); renderAll(); say(t('deleted'));
+model.logs = model.logs.filter(e => e.id !== id);
+if (diagId === id) diagId = null;
+save(); renderAll(); say(t('deleted'));
 }
-
 function resetTimes() {
-  const now = toInput(Date.now());
-  document.querySelectorAll('input[type="datetime-local"]').forEach(i => { i.max = toInput(Date.now() + 5 * MIN); i.value = now; });
+const now = toInput(Date.now());
+document.querySelectorAll('input[type="datetime-local"]').forEach(i => { i.max = toInput(Date.now() + 5 * MIN); i.value = now; });
 }
-
 function setTab(name) {
-  tab = name;
-  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
-  document.querySelectorAll('[data-form]').forEach(f => { f.hidden = f.dataset.form !== name; });
-  resetTimes(); say('');
+tab = name;
+document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
+document.querySelectorAll('[data-form]').forEach(f => { f.hidden = f.dataset.form !== name; });
+resetTimes(); say('');
+}
+function submit(e) {
+e.preventDefault();
+const f = e.target, type = f.dataset.form, now = Date.now();
+const when = fromInput(f.elements[type === 'sleep' ? 'start' : 't'].value);
+if (when === null) return say(t('errTime'), true);
+if (when > now + 5 * MIN) return say(t('errFuture'), true);
+let entry;
+if (type === 'feed') {
+entry = {type, t: when, kind: f.elements.kind.value};
+const ml = parseInt(f.elements.ml.value, 10);
+if (Number.isFinite(ml) && ml >= 0 && ml <= 500) entry.ml = ml;
+} else if (type === 'diaper') {
+entry = {type, t: when, status: f.elements.status.value};
+} else if (type === 'sleep') {
+const end = fromInput(f.elements.end.value);
+if (end === null) return say(t('errTime'), true);
+if (end > now + 5 * MIN) return say(t('errFuture'), true);
+if (end <= when) return say(t('errOrder'), true);
+if (end - when > DAY) return say(t('errLong'), true);
+entry = {type, t: when, end};
+} else {
+entry = {type, t: when, pitch: f.elements.pitch.value, dur: f.elements.dur.value,
+checks: Array.from(f.querySelectorAll('#checks input:checked')).map(i => i.value),
+flags: Array.from(f.querySelectorAll('#flags input:checked')).map(i => i.value)};
+}
+const saved = cleanLog(addLog(entry));
+if (!saved) return say(t('errTime'), true);
+f.reset();
+if (type === 'cry') {
+diagId = model.logs[0].id;
+renderAll(); resetTimes(); say(t('saved'));
+showView('analyze');
+} else {
+renderAll(); resetTimes(); say(t('saved'));
+}
 }
 
-function submit(e) {
-  e.preventDefault();
-  const f = e.target, type = f.dataset.form, now = Date.now();
-  const when = fromInput(f.elements[type === 'sleep' ? 'start' : 't'].value);
-  if (when === null) return say(t('errTime'), true);
-  if (when > now + 5 * MIN) return say(t('errFuture'), true);
-  let entry;
-  if (type === 'feed') {
-    entry = {type, t: when, kind: f.elements.kind.value};
-    const ml = parseInt(f.elements.ml.value, 10);
-    if (Number.isFinite(ml) && ml >= 0 && ml <= 500) entry.ml = ml;
-  } else if (type === 'diaper') {
-    entry = {type, t: when, status: f.elements.status.value};
-  } else if (type === 'sleep') {
-    const end = fromInput(f.elements.end.value);
-    if (end === null) return say(t('errTime'), true);
-    if (end > now + 5 * MIN) return say(t('errFuture'), true);
-    if (end <= when) return say(t('errOrder'), true);
-    if (end - when > DAY) return say(t('errLong'), true);
-    entry = {type, t: when, end};
-  } else {
-    entry = {type, t: when, pitch: f.elements.pitch.value, dur: f.elements.dur.value,
-      checks: Array.from(f.querySelectorAll('#checks input:checked')).map(i => i.value),
-      flags: Array.from(f.querySelectorAll('#flags input:checked')).map(i => i.value)};
-  }
-  const saved = cleanLog(addLog(entry));
-  if (!saved) return say(t('errTime'), true);
-  f.reset();
-  if (type === 'cry') {
-    diagId = model.logs[0].id;
-    renderAll(); resetTimes(); say(t('saved'));
-    $('diagTitle').focus();
-    $('diagTitle').scrollIntoView({block: 'start'});
-  } else {
-    renderAll(); resetTimes(); say(t('saved'));
-  }
+Object.assign(L.en, {
+navHome:'Home', navLog:'Log', navAnalyze:'Analyze', navHistory:'History', navSettings:'Settings',
+gMorning:'Good morning', gAfternoon:'Good afternoon', gEvening:'Good evening', gNight:'Hello',
+welcomeTitle:'Welcome', welcomeText:'What’s your baby’s name? It’s used in every answer.', welcomeBtn:'Get started',
+ctaText:'Answer a few quick questions and get a clear, personal explanation.', ctaBtn:'Start analysis',
+quickTitle:'Quick log', qFeed:'Fed just now', qDiaper:'Diaper changed', undoBtn:'Undo',
+todayTitle:'Today at a glance', logLead:'Add what happened. The more you log, the better the explanations.',
+histLead:'Everything you logged, newest first.', appearance:'Appearance', navSettingsS:'Settings'
+});
+Object.assign(L.fr, {
+navHome:'Accueil', navLog:'Journal', navAnalyze:'Analyser', navHistory:'Historique', navSettings:'Réglages',
+gMorning:'Bonjour', gAfternoon:'Bon après-midi', gEvening:'Bonsoir', gNight:'Bonsoir',
+welcomeTitle:'Bienvenue', welcomeText:'Quel est le prénom de bébé ? Il sera utilisé dans chaque réponse.', welcomeBtn:'Commencer',
+ctaText:'Répondez à quelques questions et obtenez une explication claire et personnalisée.', ctaBtn:'Lancer l’analyse',
+quickTitle:'Notes rapides', qFeed:'Repas donné', qDiaper:'Couche changée', undoBtn:'Annuler',
+todayTitle:'Aperçu du jour', logLead:'Notez ce qui s’est passé. Plus vous notez, meilleures sont les explications.',
+histLead:'Tout ce que vous avez noté, du plus récent au plus ancien.', appearance:'Apparence', navSettingsS:'Réglages'
+});
+Object.assign(L.de, {
+navHome:'Start', navLog:'Eintragen', navAnalyze:'Analyse', navHistory:'Verlauf', navSettings:'Einstellungen',
+gMorning:'Guten Morgen', gAfternoon:'Guten Tag', gEvening:'Guten Abend', gNight:'Hallo',
+welcomeTitle:'Willkommen', welcomeText:'Wie heißt dein Baby? Der Name wird in jeder Antwort verwendet.', welcomeBtn:'Los geht’s',
+ctaText:'Beantworte ein paar Fragen und erhalte eine klare, persönliche Erklärung.', ctaBtn:'Analyse starten',
+quickTitle:'Schnell eintragen', qFeed:'Gerade gefüttert', qDiaper:'Gerade gewickelt', undoBtn:'Rückgängig',
+todayTitle:'Heute im Überblick', logLead:'Trage ein, was passiert ist. Je mehr du einträgst, desto besser die Erklärungen.',
+histLead:'Alles, was du eingetragen hast, das Neueste zuerst.', appearance:'Darstellung', navSettingsS:'Optionen'
+});
+
+const VIEWS = ['home','log','analyze','history','settings'];
+function showView(name) {
+VIEWS.forEach(v => { $('view-' + v).hidden = v !== name; });
+document.querySelectorAll('[data-view]').forEach(b => {
+if (b.dataset.view === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+});
+window.scrollTo(0, 0);
+const h = Array.from($('view-' + name).querySelectorAll('h1')).find(x => x.offsetParent !== null);
+if (h) h.focus({preventScroll: true});
+}
+function renderHome() {
+const has = !!model.name;
+$('welcome').hidden = has;
+$('hero').hidden = !has;
+const key = {morning:'gMorning', afternoon:'gAfternoon', evening:'gEvening', night:'gNight'}[part(Date.now())];
+$('greet').textContent = t(key);
+$('homeName').textContent = model.name;
+$('avatar').textContent = has ? Array.from(model.name)[0].toLocaleUpperCase(model.lang) : '';
+$('ctaTitle').textContent = fill(t('diagTitle'), {name: who()});
+if (document.activeElement !== $('babyName')) $('babyName').value = model.name;
+}
+let toastTimer = null;
+function toast(msg, undo) {
+clearTimeout(toastTimer);
+$('toastText').textContent = msg;
+$('toastUndo').hidden = !undo;
+$('toastUndo').onclick = () => { $('toast').hidden = true; if (undo) undo(); };
+$('toast').hidden = false;
+toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+function quickLog(kind) {
+const last = model.logs.filter(e => e.type === kind).sort((a, b) => b.t - a.t)[0];
+const entry = kind === 'feed'
+? {type: 'feed', t: Date.now(), kind: (last && last.kind) || 'breast'}
+: {type: 'diaper', t: Date.now(), status: 'wet'};
+const added = addLog(entry);
+renderAll();
+toast(t('saved'), () => removeLog(added.id));
 }
 
 function init() {
-  $('babyName').value = model.name;
-  $('dob').value = model.dob;
-  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', submit));
-  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  $('babyName').addEventListener('input', e => { model.name = e.target.value.trim().slice(0, 40); save(); renderAll(); });
-  $('dob').addEventListener('change', e => {
-    const v = e.target.value;
-    if (v && (!calDate(v) || v > todayStr())) { e.target.value = model.dob; return; }
-    model.dob = v; save(); renderAll();
-  });
-  $('lang').addEventListener('change', e => { if (LANGS.includes(e.target.value)) { model.lang = e.target.value; save(); renderAll(); } });
-  $('theme').addEventListener('click', () => { model.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); renderAll(); });
-  if (themeQuery.addEventListener) themeQuery.addEventListener('change', renderAll);
-  $('explain').addEventListener('click', () => {
-    const latest = model.logs.filter(e => e.type === 'cry').sort((a, b) => b.t - a.t)[0];
-    if (!latest) { diagId = null; renderAnswer(); $('answer').append(el('p', '', t('noCry'))); return; }
-    diagId = latest.id; renderAnswer();
-  });
-  $('clear').addEventListener('click', () => {
-    if (!confirm(t('confirm'))) return;
-    try { localStorage.removeItem(KEY); } catch (e) { storageOK = false; }
-    model = defaults(); diagId = null;
-    $('babyName').value = ''; $('dob').value = '';
-    renderAll(); resetTimes();
-  });
-  setInterval(() => { renderTiles(); }, 30000);
-  renderAll(); setTab('feed');
+$('babyName').value = model.name;
+$('dob').value = model.dob;
+document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', submit));
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('babyName').addEventListener('input', e => { model.name = e.target.value.trim().slice(0, 40); save(); renderAll(); });
+$('dob').addEventListener('change', e => {
+const v = e.target.value;
+if (v && (!calDate(v) || v > todayStr())) { e.target.value = model.dob; return; }
+model.dob = v; save(); renderAll();
+});
+$('lang').addEventListener('change', e => { if (LANGS.includes(e.target.value)) { model.lang = e.target.value; save(); renderAll(); } });
+$('theme').addEventListener('click', () => { model.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); renderAll(); });
+if (themeQuery.addEventListener) themeQuery.addEventListener('change', renderAll);
+$('explain').addEventListener('click', () => {
+const latest = model.logs.filter(e => e.type === 'cry').sort((a, b) => b.t - a.t)[0];
+if (!latest) { diagId = null; renderAnswer(); $('answer').append(el('p', '', t('noCry'))); return; }
+diagId = latest.id; renderAnswer();
+});
+$('clear').addEventListener('click', () => {
+if (!confirm(t('confirm'))) return;
+try { localStorage.removeItem(KEY); } catch (e) { storageOK = false; }
+model = defaults(); diagId = null;
+$('babyName').value = ''; $('dob').value = '';
+renderAll(); resetTimes();
+});
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+$('ctaBtn').addEventListener('click', () => showView('analyze'));
+document.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => quickLog(b.dataset.quick)));
+const start = () => {
+const v = $('welcomeName').value.trim().slice(0, 40);
+if (!v) { $('welcomeName').focus(); return; }
+model.name = v; save(); renderAll();
+const h = $('homeName'); if (h) h.focus({preventScroll: true});
+};
+$('welcomeBtn').addEventListener('click', start);
+$('welcomeName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); start(); } });
+setInterval(() => { renderTiles(); renderHome(); }, 30000);
+renderAll(); setTab('feed'); showView('home');
 }
 init();
 </script>
+ <script>
+(function () {
+'use strict';
+
+Object.assign(L.en, {
+anTitle:'Cry analyzer', anIntro:'Describe the cry, tick what you notice and get an explanation. The sound check is optional and only helps describe the cry.',
+listen:'Measure the cry sound (15 s)', stopListen:'Stop measuring', listening:'Listening… hold the phone near {name}.',
+soundDone:'Measured: about {hz} Hz, {db} dB above the room, {p} pauses. Pitch was set to “{label}”.',
+soundNone:'No clear crying sound was picked up.', soundNote:'This measurement can’t show why {name} is crying. It only describes the cry.',
+mDenied:'Microphone access was blocked. Allow it in your browser’s site settings.', mMissing:'No microphone found.',
+mUnsupported:'Microphone unavailable here. Open the published HTTPS page.', mError:'The microphone did not start. Try again.',
+analyze:'Analyze now', saveCry:'Save this cry to the log', savedCry:'Cry saved to the log.',
+plan:'Try in this order', conf3:'Strong clues', conf2:'Some clues', conf1:'Weak clue',
+patterns:'Patterns for {name}', insNone:'Log a few cries to see patterns for {name}.',
+insCount:'{n} cries logged in the last 7 days (about {avg} per day).', insBusy:'Most common time of day: {part}.',
+insFeed:'At cry time, the last logged feeding was usually about {t} earlier.', insTop:'Most common explanation so far: {reason}.',
+s_hunger:'hunger', s_tired:'tiredness', s_diaper:'the diaper', s_discomfort:'discomfort', s_over:'too much stimulation', s_comfort:'wanting comfort'
+});
+Object.assign(L.fr, {
+anTitle:'Analyseur de pleurs', anIntro:'Décrivez les pleurs, cochez ce que vous remarquez et obtenez une explication. Le test sonore est facultatif et sert seulement à décrire les pleurs.',
+listen:'Mesurer le son des pleurs (15 s)', stopListen:'Arrêter la mesure', listening:'Écoute… approchez le téléphone de {name}.',
+soundDone:'Mesuré : environ {hz} Hz, {db} dB au-dessus de l’ambiance, {p} pauses. La hauteur a été réglée sur « {label} ».',
+soundNone:'Aucun son de pleurs net n’a été capté.', soundNote:'Cette mesure ne montre pas pourquoi {name} pleure. Elle décrit seulement les pleurs.',
+mDenied:'L’accès au micro a été bloqué. Autorisez-le dans les paramètres du site.', mMissing:'Aucun micro détecté.',
+mUnsupported:'Micro indisponible ici. Ouvrez la page HTTPS publiée.', mError:'Le micro n’a pas démarré. Réessayez.',
+analyze:'Analyser maintenant', saveCry:'Enregistrer ces pleurs dans le journal', savedCry:'Pleurs enregistrés.',
+plan:'À essayer dans cet ordre', conf3:'Indices forts', conf2:'Quelques indices', conf1:'Indice faible',
+patterns:'Tendances pour {name}', insNone:'Notez quelques pleurs pour voir les tendances de {name}.',
+insCount:'{n} épisodes de pleurs notés ces 7 derniers jours (environ {avg} par jour).', insBusy:'Moment de la journée le plus fréquent : {part}.',
+insFeed:'Au moment des pleurs, le dernier repas noté remontait en général à environ {t}.', insTop:'Explication la plus fréquente jusqu’ici : {reason}.',
+s_hunger:'la faim', s_tired:'la fatigue', s_diaper:'la couche', s_discomfort:'un inconfort', s_over:'un excès de stimulation', s_comfort:'un besoin de réconfort'
+});
+Object.assign(L.de, {
+anTitle:'Weinen-Analyse', anIntro:'Beschreibe das Weinen, hake an, was dir auffällt, und erhalte eine Erklärung. Die Geräuschmessung ist optional und hilft nur beim Beschreiben.',
+listen:'Weingeräusch messen (15 Sek.)', stopListen:'Messung stoppen', listening:'Höre zu… halte das Handy nah an {name}.',
+soundDone:'Gemessen: etwa {hz} Hz, {db} dB über dem Raumpegel, {p} Pausen. Die Tonhöhe wurde auf „{label}“ gesetzt.',
+soundNone:'Es wurde kein deutliches Weingeräusch erfasst.', soundNote:'Diese Messung zeigt nicht, warum {name} weint. Sie beschreibt nur das Weinen.',
+mDenied:'Der Mikrofonzugriff wurde blockiert. Erlaube ihn in den Website-Einstellungen.', mMissing:'Kein Mikrofon gefunden.',
+mUnsupported:'Mikrofon hier nicht verfügbar. Öffne die veröffentlichte HTTPS-Seite.', mError:'Das Mikrofon konnte nicht gestartet werden. Versuche es erneut.',
+analyze:'Jetzt analysieren', saveCry:'Dieses Weinen im Protokoll speichern', savedCry:'Weinen gespeichert.',
+plan:'In dieser Reihenfolge versuchen', conf3:'Starke Hinweise', conf2:'Einige Hinweise', conf1:'Schwacher Hinweis',
+patterns:'Muster für {name}', insNone:'Trage ein paar Weinphasen ein, um Muster für {name} zu sehen.',
+insCount:'{n} Weinphasen in den letzten 7 Tagen (etwa {avg} pro Tag).', insBusy:'Häufigste Tageszeit: {part}.',
+insFeed:'Beim Weinen lag die letzte eingetragene Mahlzeit meist etwa {t} zurück.', insTop:'Bisher häufigste Erklärung: {reason}.',
+s_hunger:'Hunger', s_tired:'Müdigkeit', s_diaper:'die Windel', s_discomfort:'Unwohlsein', s_over:'zu viele Reize', s_comfort:'Bedürfnis nach Nähe'
+});
+
+const st = {last: null, saved: false, measured: false, session: null, soundKey: null, soundVars: null};
+
+const card = el('section', 'card');
+card.setAttribute('aria-labelledby', 'anTitle');
+document.getElementById('diagTitle').closest('section').after(card);
+
+const h2 = el('h2'); h2.id = 'anTitle';
+const intro = el('p');
+const listen = el('button', 'btn secondary'); listen.type = 'button';
+const soundMsg = el('p', 'hint'); soundMsg.setAttribute('role', 'status');
+const pitchSel = el('select', 'control'), durSel = el('select', 'control');
+const pitchLab = el('span'), durLab = el('span');
+const lab1 = el('label'); lab1.append(pitchLab, pitchSel);
+const lab2 = el('label'); lab2.append(durLab, durSel);
+const two = el('div', 'two'); two.append(lab1, lab2);
+const checks = el('fieldset'), flags = el('fieldset');
+const go = el('button', 'btn'); go.type = 'button';
+const saveBtn = el('button', 'btn secondary'); saveBtn.type = 'button'; saveBtn.hidden = true;
+const result = el('div', 'answer'); result.setAttribute('aria-live', 'polite');
+const patTitle = el('h3'); patTitle.style.marginTop = '16px';
+const pat = el('ul'); pat.style.fontSize = '.9rem'; pat.style.paddingLeft = '20px';
+card.append(h2, intro, listen, soundMsg, two, checks, flags, go, saveBtn, result, patTitle, pat);
+
+const PMAP = {low:'pLow', mid:'pMid', high:'pHigh', piercing:'pPierce'};
+
+function fillSelect(sel, values, label, fallback) {
+const old = sel.value;
+sel.replaceChildren(...values.map(v => { const o = el('option', '', label(v)); o.value = v; return o; }));
+sel.value = values.includes(old) ? old : fallback;
+}
+function fillChecks(fs, keys, prefix, legendKey) {
+const old = {};
+fs.querySelectorAll('input').forEach(i => { old[i.value] = i.checked; });
+const legend = el('legend', '', t(legendKey));
+fs.replaceChildren(legend, ...keys.map(k => {
+const label = el('label', 'check');
+const box = el('input'); box.type = 'checkbox'; box.value = k; box.checked = !!old[k];
+label.append(box, el('span', '', t(prefix + k)));
+return label;
+}));
+}
+const picked = fs => Array.from(fs.querySelectorAll('input:checked')).map(i => i.value);
+
+function setSound(key, vars) {
+st.soundKey = key; st.soundVars = vars || null;
+soundMsg.className = 'hint' + (key && key.charAt(0) === 'm' ? ' error' : '');
+soundMsg.textContent = key ? fill(t(key), Object.assign({name: who()}, vars || {})) : '';
+}
+
+function pitchOf(buf, sr) {
+const minLag = Math.floor(sr / 900), maxLag = Math.floor(sr / 250);
+let e0 = 0;
+for (let i = 0; i < buf.length - maxLag; i++) e0 += buf[i] * buf[i];
+if (e0 < 1e-6) return {hz: 0, clarity: 0};
+let best = 0, bestLag = 0;
+for (let lag = minLag; lag <= maxLag; lag++) {
+let c = 0, e1 = 0;
+for (let i = 0; i < buf.length - maxLag; i++) { c += buf[i] * buf[i + lag]; e1 += buf[i + lag] * buf[i + lag]; }
+const n = c / Math.sqrt(e0 * e1 + 1e-12);
+if (n > best) { best = n; bestLag = lag; }
+}
+return {hz: bestLag ? sr / bestLag : 0, clarity: best};
+}
+
+function endMeasure(kind) {
+const s = st.session;
+if (!s) return;
+st.session = null;
+clearTimeout(s.timer); cancelAnimationFrame(s.raf);
+if (s.stream) s.stream.getTracks().forEach(tr => tr.stop());
+if (s.ctx && s.ctx.state !== 'closed') s.ctx.close().catch(() => {});
+listen.textContent = t('listen');
+if (kind.charAt(0) === 'm') { setSound(kind); return; }
+if (s.pitches.length < 12) { setSound('soundNone'); return; }
+const sorted = s.pitches.slice().sort((a, b) => a - b);
+const hz = Math.round(sorted[Math.floor(sorted.length / 2)]);
+const level = hz < 400 ? 'low' : hz < 550 ? 'mid' : hz < 700 ? 'high' : 'piercing';
+pitchSel.value = level;
+st.measured = true;
+setSound('soundDone', {hz: hz, db: Math.max(0, Math.round(s.peak - s.base)), p: s.pauses, label: t(PMAP[level])});
+}
+
+function tick(s, now) {
+if (st.session !== s) return;
+s.analyser.getFloatTimeDomainData(s.buf);
+let sq = 0;
+for (const x of s.buf) sq += x * x;
+const db = 20 * Math.log10(Math.max(1e-5, Math.sqrt(sq / s.buf.length)));
+const dt = Math.max(0, Math.min(60, now - s.last)); s.last = now;
+if (now - s.start < 600) s.base = Math.min(s.base, db);
+else {
+const loud = db > s.base + 10;
+const p = loud ? pitchOf(s.buf, s.ctx.sampleRate) : {hz: 0, clarity: 0};
+if (loud && p.clarity > 0.6) {
+s.pitches.push(p.hz); s.run += dt; s.wasVoiced = true;
+if (db > s.peak) s.peak = db;
+} else if (s.wasVoiced) {
+if (s.run >= 150) s.pauses++;
+s.run = 0; s.wasVoiced = false;
+}
+}
+s.raf = requestAnimationFrame(n => tick(s, n));
+}
+
+async function measure() {
+if (st.session) { endMeasure('stopped'); return; }
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) { setSound('mUnsupported'); return; }
+const s = {pitches: [], base: 0, peak: -99, pauses: 0, run: 0, wasVoiced: false};
+st.session = s;
+listen.textContent = t('stopListen');
+setSound('listening');
+try {
+s.ctx = new AC();
+const ready = s.ctx.resume().then(() => true, () => false);
+const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+if (st.session !== s) { stream.getTracks().forEach(tr => tr.stop()); return; }
+s.stream = stream;
+if (!(await ready)) throw new Error('audio');
+if (st.session !== s) return;
+s.analyser = s.ctx.createAnalyser(); s.analyser.fftSize = 2048;
+s.buf = new Float32Array(2048);
+s.ctx.createMediaStreamSource(stream).connect(s.analyser);
+s.start = performance.now(); s.last = s.start;
+s.timer = setTimeout(() => endMeasure('done'), 15000);
+s.raf = requestAnimationFrame(n => tick(s, n));
+} catch (e) {
+endMeasure(e.name === 'NotAllowedError' ? 'mDenied' : e.name === 'NotFoundError' ? 'mMissing' : 'mError');
+}
+}
+
+function median(a) { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
+function insights() {
+const now = Date.now(), v = {name: who()};
+const cr = model.logs.filter(e => e.type === 'cry' && e.t >= now - 7 * DAY && e.t <= now);
+if (cr.length < 3) return [fill(t('insNone'), v)];
+const out = [fill(t('insCount'), {n: cr.length, avg: (cr.length / 7).toLocaleString(model.lang, {maximumFractionDigits: 1})})];
+const counts = {};
+cr.forEach(c => { const p = part(c.t); counts[p] = (counts[p] || 0) + 1; });
+const busiest = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+out.push(fill(t('insBusy'), {part: t(busiest + 'L')}));
+const gaps = cr.map(c => {
+const f = model.logs.filter(e => e.type === 'feed' && e.t <= c.t && c.t - e.t <= DAY).sort((a, b) => b.t - a.t)[0];
+return f ? (c.t - f.t) / MIN : null;
+}).filter(x => x !== null);
+if (gaps.length >= 3) out.push(fill(t('insFeed'), {t: dur(median(gaps))}));
+const tops = {};
+cr.forEach(c => { const r = diagnose(model, c, now).reasons[0]; if (r) tops[r.key] = (tops[r.key] || 0) + 1; });
+const top = Object.keys(tops).sort((a, b) => tops[b] - tops[a])[0];
+if (top && tops[top] >= 2) out.push(fill(t('insTop'), {reason: t('s_' + top)}));
+return out;
+}
+
+function renderResult() {
+result.replaceChildren();
+saveBtn.hidden = !st.last || st.saved;
+if (!st.last) return;
+const v = {name: who()}, r = st.last.r;
+if (r.flags.length) {
+const a = el('div', 'alert'); a.setAttribute('role', 'alert');
+a.append(el('p', '', fill(t('urgent'), v)));
+if (r.young) a.append(el('p', '', fill(t('urgentYoung'), v)));
+result.append(a);
+}
+if (!r.reasons.length) {
+result.append(el('p', '', fill(t('notEnough'), v)));
+} else {
+result.append(el('h3', '', fill(t('head'), v)));
+r.reasons.forEach((x, i) => {
+const box = el('div', 'reason');
+const conf = x.score >= 5 ? 'conf3' : x.score >= 3 ? 'conf2' : 'conf1';
+box.append(el('div', 'tag', (i === 0 ? t('most') : t('also')) + ' · ' + t(conf)), el('h3', '', fill(t('r_' + x.key), v)), el('b', '', t('because')));
+const ul = el('ul');
+x.evidence.forEach(ev => ul.append(el('li', '', fill(t(ev.k), {name: who(), t: ev.t || ''}))));
+box.append(ul);
+result.append(box);
+});
+const plan = el('div', 'reason');
+plan.append(el('h3', '', t('plan')));
+const ol = el('ol'); ol.style.fontSize = '.9rem'; ol.style.paddingLeft = '22px';
+r.reasons.forEach(x => ol.append(el('li', '', t('t_' + x.key)[0])));
+plan.append(ol);
+result.append(plan, el('p', 'hint', t('basis')));
+}
+if (st.measured) result.append(el('p', 'hint', fill(t('soundNote'), v)));
+if (r.pattern) result.append(el('p', 'hint', fill(t('pattern'), {name: who(), n: r.pattern.n, part: t(r.pattern.part + 'L')})));
+if (st.saved) result.append(el('p', 'hint', t('savedCry')));
+}
+
+function render() {
+h2.textContent = t('anTitle');
+intro.textContent = t('anIntro');
+listen.textContent = st.session ? t('stopListen') : t('listen');
+if (st.soundKey) setSound(st.soundKey, st.soundVars && st.soundVars.label !== undefined ? Object.assign({}, st.soundVars, {label: t(PMAP[pitchSel.value])}) : st.soundVars);
+pitchLab.textContent = t('pitch'); durLab.textContent = t('duration');
+fillSelect(pitchSel, PITCH, v => t(PMAP[v]), 'mid');
+fillSelect(durSel, DUR, v => t(v), 'd2');
+fillChecks(checks, CHECKS, 'c_', 'noticed');
+fillChecks(flags, FLAGS, 'f_', 'flagsLegend');
+go.textContent = t('analyze');
+saveBtn.textContent = t('saveCry');
+patTitle.textContent = fill(t('patterns'), {name: who()});
+pat.replaceChildren(...insights().map(x => el('li', '', x)));
+renderResult();
+}
+
+listen.addEventListener('click', measure);
+go.addEventListener('click', () => {
+const cry = {t: Date.now(), pitch: pitchSel.value, dur: durSel.value, checks: picked(checks), flags: picked(flags)};
+st.last = {cry: cry, r: diagnose(model, cry, Date.now())};
+st.saved = false;
+renderResult();
+result.scrollIntoView({block: 'nearest'});
+});
+saveBtn.addEventListener('click', () => {
+if (!st.last || st.saved) return;
+const c = st.last.cry;
+addLog({type: 'cry', t: c.t, pitch: c.pitch, dur: c.dur, checks: c.checks.slice(), flags: c.flags.slice()});
+st.saved = true;
+renderAll();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && st.session) endMeasure('stopped'); });
+window.addEventListener('pagehide', () => { if (st.session) endMeasure('stopped'); });
+
+const baseRender = renderAll;
+renderAll = function () { baseRender(); render(); };
+render();
+}());
+</script>
 </body>
-</html>
+</html> 
