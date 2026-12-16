@@ -100,12 +100,12 @@ details.card summary{font-weight:750;cursor:pointer;min-height:30px}
 .foot{font-size:.8rem;text-align:center;display:grid;gap:6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg2);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 8px 30px #0005;font-weight:650;font-size:.92rem}
 .toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:12px;padding:6px 14px;min-height:40px;font-weight:750}
-.face{width:150px;height:150px;overflow:visible}
+.face{width:158px;height:158px;overflow:visible}
 .face *{transform-box:fill-box}
-.orb .eyes-closed,.orb .mouth-o,.orb .mouth-cry,.orb .tears,.orb .brows-cry,.orb .waves,.orb .shakes{display:none}
-.orb[data-state="listen"] .mouth-smile,.orb[data-state="listen"] .sparkles,.orb[data-state="cry"] .mouth-smile,.orb[data-state="cry"] .sparkles,.orb[data-state="cry"] .eyes-open,.orb[data-state="cry"] .brows-calm{display:none}
-.orb[data-state="listen"] .mouth-o,.orb[data-state="listen"] .waves,.orb[data-state="cry"] .eyes-closed,.orb[data-state="cry"] .mouth-cry,.orb[data-state="cry"] .tears,.orb[data-state="cry"] .brows-cry,.orb[data-state="cry"] .shakes{display:inline}
-.hairfill{fill:var(--hair)}
+.orb .eyes-closed,.orb .mouth-o,.orb .mouth-cry,.orb .tears,.orb .waves,.orb .shakes,.orb .sparkles{display:none}
+.orb[data-state="listen"] .mouth-smile,.orb[data-state="cry"] .mouth-smile,.orb[data-state="cry"] .eyes-open{display:none}
+.orb[data-state="listen"] .mouth-o,.orb[data-state="listen"] .waves,.orb[data-state="cry"] .eyes-closed,.orb[data-state="cry"] .mouth-cry,.orb[data-state="cry"] .tears,.orb[data-state="cry"] .shakes{display:inline}
+.orb[data-state="idle"] .sparkles,.orb[data-state="listen"] .sparkles{display:inline}
 .head{transform-origin:center;animation:bob 4s ease-in-out infinite}
 .orb[data-state="listen"] .head{animation:tilt 3s ease-in-out infinite}
 .orb[data-state="cry"] .head{animation:shake .4s ease-in-out infinite}
@@ -113,36 +113,36 @@ details.card summary{font-weight:750;cursor:pointer;min-height:30px}
 .orb[data-state="listen"] .eyes-open{animation:lookblink 4.5s infinite}
 .ahoge{transform-origin:50% 100%;animation:wiggle 3s ease-in-out infinite}
 .orb[data-state="cry"] .ahoge{animation:wiggle .35s ease-in-out infinite}
-.spark{transform-origin:center;animation:twinkle 2.2s ease-in-out infinite}
-.sp2{animation-delay:1.1s}
+.spark{animation:twinkle 2.4s ease-in-out infinite}
+.sp2{animation-delay:1.2s}
+.sp3{animation-delay:.6s}
 .waves path{animation:wave 1.2s ease-in-out infinite}
 .waves path:nth-child(2n){animation-delay:.3s}
 .mouth-cry{transform-origin:center top;animation:wail .55s ease-in-out infinite alternate}
-.stream{transform-origin:50% 0;animation:flow 1.1s ease-in-out infinite}
-.drop{opacity:0;animation:fly 1.1s ease-out infinite}
-.dl{--dx:-14px}
-.dr{--dx:14px}
-.d2{animation-delay:.55s}
+.tear{transform-origin:50% 0;animation:flow 1.2s ease-in-out infinite}
+.drop{opacity:0;animation:fly 1.2s ease-out infinite}
+.dl{--dx:-13px}
+.dr{--dx:13px}
+.d2{animation-delay:.6s}
 .shakes{animation:flick .4s steps(2) infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
 @keyframes shake{0%,100%{transform:rotate(-2.5deg) translateX(-1px)}50%{transform:rotate(2.5deg) translateX(1px)}}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
-@keyframes lookblink{0%,93%,100%{transform:scale(1.12)}96.5%{transform:scale(1.12,.1)}}
-@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes twinkle{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1);opacity:1}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
+@keyframes lookblink{0%,93%,100%{transform:scale(1.15)}96.5%{transform:scale(1.15,.12)}}
+@keyframes wiggle{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.5);opacity:.25}50%{transform:scale(1);opacity:1}}
 @keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
-@keyframes wail{from{transform:scale(1,1)}to{transform:scale(1.06,1.22)}}
-@keyframes flow{0%{transform:scaleY(.35);opacity:.9}70%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(1);opacity:.55}}
-@keyframes fly{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),14px);opacity:0}}
+@keyframes wail{from{transform:scale(1,1)}to{transform:scale(1.1,1.2)}}
+@keyframes flow{0%{transform:scaleY(.4);opacity:.85}75%{transform:scaleY(1);opacity:.85}100%{transform:scaleY(1);opacity:.6}}
+@keyframes fly{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),13px);opacity:0}}
 @keyframes flick{0%{opacity:1}100%{opacity:.2}}
 :root{--skin:#ffdcc2;--skin-line:#e0a97f;--hair:#7a4a2b;--blush:#ff8fa0}
 :root[data-skin="golden"]{--skin:#f7d6a4;--skin-line:#d9ad6f;--hair:#2f2118}
 :root[data-skin="tan"]{--skin:#e3b07c;--skin-line:#b9824f;--hair:#3a261a}
 :root[data-skin="brown"]{--skin:#b9794a;--skin-line:#8e5430;--hair:#25160f;--blush:#e0707e}
 :root[data-skin="deep"]{--skin:#7a4a30;--skin-line:#55311f;--hair:#170d08;--blush:#d4616f}
-.skin{fill:var(--skin);stroke:var(--skin-line)}
-.hair{stroke:var(--hair)}
+.skin{fill:var(--skin);stroke:none}
 .blush{fill:var(--blush);opacity:.5}
 .skins{display:flex;gap:8px;justify-content:center;margin-top:8px}
 details .skins{justify-content:flex-start}
@@ -194,35 +194,28 @@ details .skins{justify-content:flex-start}
 <div class="ring"></div><div class="ring r2"></div><div class="halo" id="halo"></div>
 <button class="orb" id="orb" type="button" aria-labelledby="tap"><svg class="face" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
 <g class="head">
-<g class="waves" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M9 54q-5 11 0 22"/><path d="M1 47q-9 18 0 36"/><path d="M111 54q5 11 0 22"/><path d="M119 47q9 18 0 36"/></g>
-<ellipse class="skin" cx="19" cy="70" rx="5" ry="7" stroke-width="2"/>
-<ellipse class="skin" cx="101" cy="70" rx="5" ry="7" stroke-width="2"/>
-<ellipse class="skin" cx="60" cy="65" rx="42" ry="40" stroke-width="2"/>
-<path class="hairfill" d="M19 60Q22 28 60 26Q98 28 101 60Q88 44 74 46Q64 38 52 46Q34 42 19 60Z"/>
-<path class="hair ahoge" d="M60 27C55 13 70 8 73 19" fill="none" stroke-width="3.5" stroke-linecap="round"/>
-<ellipse class="blush" cx="32" cy="82" rx="8" ry="5"/><ellipse class="blush" cx="88" cy="82" rx="8" ry="5"/>
-<g stroke="#e0707e" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M27 83l3-4M32 84l3-4M37 85l3-4"/><path d="M83 85l3-4M88 84l3-4M93 83l3-4"/></g>
-<g class="brows-calm hair" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M35 56q8-5 15-1"/><path d="M70 55q8-4 15 1"/></g>
-<g class="brows-cry hair" fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M34 57L50 51"/><path d="M70 51L86 57"/></g>
-<g class="eyes-open">
-<ellipse cx="44" cy="69" rx="8.5" ry="10.5" fill="#2a1c2b"/><ellipse cx="44" cy="73" rx="6" ry="5" fill="#7b5143" opacity=".9"/><circle cx="41" cy="65" r="3.4" fill="#fff"/><circle cx="47.5" cy="74" r="1.7" fill="#fff" opacity=".9"/>
-<ellipse cx="76" cy="69" rx="8.5" ry="10.5" fill="#2a1c2b"/><ellipse cx="76" cy="73" rx="6" ry="5" fill="#7b5143" opacity=".9"/><circle cx="73" cy="65" r="3.4" fill="#fff"/><circle cx="79.5" cy="74" r="1.7" fill="#fff" opacity=".9"/>
-<path d="M35 63Q44 56 53 63M67 63Q76 56 85 63" fill="none" stroke="#2a1c2b" stroke-width="2.6" stroke-linecap="round"/>
-</g>
-<g class="eyes-closed" fill="none" stroke="#2a1c2b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M36 62L52 70L36 78"/><path d="M84 62L68 70L84 78"/></g>
-<ellipse cx="60" cy="78" rx="1.3" ry="1" fill="#e0a97f"/>
-<g class="mouth-smile"><path d="M51 85Q60 99 69 85Q60 89 51 85Z" fill="#7a2d3a"/><ellipse cx="60" cy="93" rx="4" ry="2.4" fill="#ff8fa0"/></g>
-<ellipse class="mouth-o" cx="60" cy="89" rx="4.5" ry="5.5" fill="#7a2d3a"/>
-<g class="mouth-cry"><path d="M47 83Q60 79 73 83Q73 107 60 107Q47 107 47 83Z" fill="#7a2d3a"/><ellipse cx="60" cy="102" rx="7" ry="4" fill="#ff8fa0"/></g>
+<g class="waves" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M8 54q-5 11 0 22"/><path d="M0 48q-8 17 0 34"/><path d="M112 54q5 11 0 22"/><path d="M120 48q8 17 0 34"/></g>
+<circle class="skin" cx="19" cy="70" r="7.5"/>
+<circle class="skin" cx="101" cy="70" r="7.5"/>
+<circle class="skin" cx="60" cy="64" r="42"/>
+<path class="hairfill" d="M18 63c0-24 19-40 42-40s42 16 42 40c-7-7-15-10-24-10-7-8-21-8-30 0-12 0-22 3-30 10z"/>
+<path class="hairfill ahoge" d="M61 25c1-8 8-11 10-6 2 4-2 6-5 7z"/>
+<circle class="blush" cx="33" cy="77" r="6.5" opacity=".45"/>
+<circle class="blush" cx="87" cy="77" r="6.5" opacity=".45"/>
+<ellipse cx="60" cy="71" rx="2.2" ry="1.7" fill="var(--skin-line)"/>
+<g class="eyes-open" fill="#3b2f3a"><circle cx="45" cy="64" r="4.8"/><circle cx="75" cy="64" r="4.8"/></g>
+<g class="eyes-closed" fill="none" stroke="#3b2f3a" stroke-width="4.2" stroke-linecap="round"><path d="M39 62q6 7 12 0"/><path d="M69 62q6 7 12 0"/></g>
+<g class="mouth-smile"><path d="M51 76h18a9 9 0 0 1-18 0z" fill="#b04a62"/><path d="M55 82q5 4 10 0z" fill="#ff9fb0"/></g>
+<ellipse class="mouth-o" cx="60" cy="82" rx="4.6" ry="5.6" fill="#b04a62"/>
+<g class="mouth-cry"><ellipse cx="60" cy="85" rx="7.5" ry="9.5" fill="#7a2d3a"/><ellipse cx="60" cy="91" rx="5" ry="3.2" fill="#ff8fa0"/></g>
 <g class="tears">
-<path class="stream" d="M36 75C32 88 31 100 30 113L42 113C43 100 45 88 48 75Z" fill="#8fd3ff" opacity=".9"/>
-<path class="stream" d="M84 75C88 88 89 100 90 113L78 113C77 100 75 88 72 75Z" fill="#8fd3ff" opacity=".9"/>
-<path d="M40 79C38 90 37 100 36 109M80 79C82 90 83 100 84 109" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
-<circle class="drop dl" cx="30" cy="64" r="2.4" fill="#8fd3ff"/><circle class="drop dl d2" cx="26" cy="72" r="1.8" fill="#8fd3ff"/>
-<circle class="drop dr" cx="90" cy="64" r="2.4" fill="#8fd3ff"/><circle class="drop dr d2" cx="94" cy="72" r="1.8" fill="#8fd3ff"/>
+<rect class="tear" x="36" y="71" width="9" height="38" rx="4.5" fill="#9ed8ff"/>
+<rect class="tear" x="75" y="71" width="9" height="38" rx="4.5" fill="#9ed8ff"/>
+<circle class="drop dl" cx="31" cy="66" r="2.6" fill="#9ed8ff"/><circle class="drop dl d2" cx="27" cy="73" r="1.9" fill="#9ed8ff"/>
+<circle class="drop dr" cx="89" cy="66" r="2.6" fill="#9ed8ff"/><circle class="drop dr d2" cx="93" cy="73" r="1.9" fill="#9ed8ff"/>
 </g>
-<g class="shakes" fill="none" stroke="#5a3a4a" stroke-width="2" stroke-linecap="round"><path d="M10 38l-6-3M8 46l-7 0M110 38l6-3M112 46l7 0"/></g>
-<g class="sparkles" fill="#fff"><g transform="translate(99 31)"><path class="spark" d="M0-6L1.6-1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6-1.6Z"/></g><g transform="translate(22 40) scale(.8)"><path class="spark sp2" d="M0-6L1.6-1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6-1.6Z"/></g></g>
+<g class="shakes" fill="none" stroke="#6b4a58" stroke-width="2.4" stroke-linecap="round"><path d="M11 36l-6-3M9 44l-7 0M109 36l6-3M111 44l7 0"/></g>
+<g class="sparkles" fill="#fff"><circle class="spark" cx="99" cy="30" r="3.2"/><circle class="spark sp2" cx="22" cy="39" r="2.4"/><circle class="spark sp3" cx="104" cy="50" r="1.8"/></g>
 </g>
 </svg></button>
 </div>
