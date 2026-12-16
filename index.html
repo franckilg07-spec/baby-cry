@@ -148,8 +148,6 @@ details .skins{justify-content:flex-start}
 <h2 data-t="welcomeTitle">Welcome</h2>
 <p data-t="welcomeText">What’s your baby’s name?</p>
 <label for="welcomeName"><span class="sr" data-t="babyName">Baby’s first name</span><input class="control" id="welcomeName" type="text" maxlength="40" autocomplete="off" data-ph="namePh"></label>
-<p class="skinlabel" data-t="skinTitle">Baby’s skin tone</p>
-<div class="skins" id="skinsA" role="group" data-aria="skinTitle"></div>
 <button class="btn" id="welcomeBtn" type="button" data-t="welcomeBtn">Get started</button>
 </section>
 
@@ -614,7 +612,7 @@ function startName(){
  if(!v){$('welcomeName').focus();return;}
  model.name=v;save();renderAll();
 }
-['skinsA','skinsB'].forEach(id=>SKINS.forEach(k=>{const b=el('button','sw');b.type='button';b.dataset.skin=k;b.addEventListener('click',()=>{model.skin=k;save();renderAll();});$(id).append(b);}));
+SKINS.forEach(k=>{const b=el('button','sw');b.type='button';b.dataset.skin=k;b.addEventListener('click',()=>{model.skin=k;save();renderAll();});$('skinsB').append(b);});
 $('orb').addEventListener('click',()=>{if(session)stopListening('stopped');else startListening();});
 $('demo').addEventListener('click',()=>handleCry({dur:9,hz:520,pauses:2,loud:30,rise:900,demo:true}));
 document.querySelectorAll('[data-care]').forEach(b=>b.addEventListener('click',()=>care(b.dataset.care)));
