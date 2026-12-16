@@ -100,43 +100,19 @@ details.card summary{font-weight:750;cursor:pointer;min-height:30px}
 .foot{font-size:.8rem;text-align:center;display:grid;gap:6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg2);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 8px 30px #0005;font-weight:650;font-size:.92rem}
 .toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:12px;padding:6px 14px;min-height:40px;font-weight:750}
-.face{width:158px;height:158px;overflow:visible}
-.face *{transform-box:fill-box}
-.orb .eyes-closed,.orb .mouth-o,.orb .mouth-cry,.orb .tears,.orb .waves,.orb .shakes,.orb .sparkles{display:none}
-.orb[data-state="listen"] .mouth-smile,.orb[data-state="cry"] .mouth-smile,.orb[data-state="cry"] .eyes-open{display:none}
-.orb[data-state="listen"] .mouth-o,.orb[data-state="listen"] .waves,.orb[data-state="cry"] .eyes-closed,.orb[data-state="cry"] .mouth-cry,.orb[data-state="cry"] .tears,.orb[data-state="cry"] .shakes{display:inline}
-.orb[data-state="idle"] .sparkles,.orb[data-state="listen"] .sparkles{display:inline}
-.head{transform-origin:center;animation:bob 4s ease-in-out infinite}
-.orb[data-state="listen"] .head{animation:tilt 3s ease-in-out infinite}
-.orb[data-state="cry"] .head{animation:shake .4s ease-in-out infinite}
-.eyes-open{transform-origin:center;animation:blink 4.5s infinite}
-.orb[data-state="listen"] .eyes-open{animation:lookblink 4.5s infinite}
-.ahoge{transform-origin:50% 100%;animation:wiggle 3s ease-in-out infinite}
-.orb[data-state="cry"] .ahoge{animation:wiggle .35s ease-in-out infinite}
-.spark{animation:twinkle 2.4s ease-in-out infinite}
-.sp2{animation-delay:1.2s}
-.sp3{animation-delay:.6s}
-.waves path{animation:wave 1.2s ease-in-out infinite}
-.waves path:nth-child(2n){animation-delay:.3s}
-.mouth-cry{transform-origin:center top;animation:wail .55s ease-in-out infinite alternate}
-.tear{transform-origin:50% 0;animation:flow 1.2s ease-in-out infinite}
-.drop{opacity:0;animation:fly 1.2s ease-out infinite}
-.dl{--dx:-13px}
-.dr{--dx:13px}
-.d2{animation-delay:.6s}
-.shakes{animation:flick .4s steps(2) infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@keyframes tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+.orb{overflow:hidden;padding:0;background:#f7c9dc}
+.orb.alert{box-shadow:0 0 0 5px #f43f5e55,0 14px 36px rgba(244,63,94,.5)}
+.bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;user-select:none;-webkit-user-drag:none;transition:opacity .25s;transform-origin:50% 60%}
+.orb .i-cry{opacity:0}
+.orb[data-state="cry"] .i-cry{opacity:1}
+.orb[data-state="cry"] .i-happy{opacity:0}
+.orb[data-state="idle"] .bimg{animation:bob 4s ease-in-out infinite}
+.orb[data-state="listen"] .bimg{animation:tilt 3s ease-in-out infinite}
+.orb[data-state="cry"] .bimg{animation:shake .45s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1.02)}50%{transform:translateY(-3px) scale(1.04)}}
+@keyframes tilt{0%,100%{transform:rotate(-4deg) scale(1.04)}50%{transform:rotate(5deg) scale(1.04)}}
 @keyframes shake{0%,100%{transform:rotate(-2.5deg) translateX(-1px)}50%{transform:rotate(2.5deg) translateX(1px)}}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
-@keyframes lookblink{0%,93%,100%{transform:scale(1.15)}96.5%{transform:scale(1.15,.12)}}
-@keyframes wiggle{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-@keyframes twinkle{0%,100%{transform:scale(.5);opacity:.25}50%{transform:scale(1);opacity:1}}
-@keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
-@keyframes wail{from{transform:scale(1,1)}to{transform:scale(1.1,1.2)}}
-@keyframes flow{0%{transform:scaleY(.4);opacity:.85}75%{transform:scaleY(1);opacity:.85}100%{transform:scaleY(1);opacity:.6}}
-@keyframes fly{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),13px);opacity:0}}
-@keyframes flick{0%{opacity:1}100%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.bimg{animation:none!important}}
 :root{--skin:#ffdcc2;--skin-line:#e0a97f;--hair:#7a4a2b;--blush:#ff8fa0}
 :root[data-skin="golden"]{--skin:#f7d6a4;--skin-line:#d9ad6f;--hair:#2f2118}
 :root[data-skin="tan"]{--skin:#e3b07c;--skin-line:#b9824f;--hair:#3a261a}
@@ -192,32 +168,7 @@ details .skins{justify-content:flex-start}
 <p data-t="sub">Gentle guesses, not a diagnosis</p>
 <div class="stage" id="stage">
 <div class="ring"></div><div class="ring r2"></div><div class="halo" id="halo"></div>
-<button class="orb" id="orb" type="button" aria-labelledby="tap"><svg class="face" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-<g class="head">
-<g class="waves" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"><path d="M8 54q-5 11 0 22"/><path d="M0 48q-8 17 0 34"/><path d="M112 54q5 11 0 22"/><path d="M120 48q8 17 0 34"/></g>
-<circle class="skin" cx="19" cy="70" r="7.5"/>
-<circle class="skin" cx="101" cy="70" r="7.5"/>
-<circle class="skin" cx="60" cy="64" r="42"/>
-<path class="hairfill" d="M18 63c0-24 19-40 42-40s42 16 42 40c-7-7-15-10-24-10-7-8-21-8-30 0-12 0-22 3-30 10z"/>
-<path class="hairfill ahoge" d="M61 25c1-8 8-11 10-6 2 4-2 6-5 7z"/>
-<circle class="blush" cx="33" cy="77" r="6.5" opacity=".45"/>
-<circle class="blush" cx="87" cy="77" r="6.5" opacity=".45"/>
-<ellipse cx="60" cy="71" rx="2.2" ry="1.7" fill="var(--skin-line)"/>
-<g class="eyes-open" fill="#3b2f3a"><circle cx="45" cy="64" r="4.8"/><circle cx="75" cy="64" r="4.8"/></g>
-<g class="eyes-closed" fill="none" stroke="#3b2f3a" stroke-width="4.2" stroke-linecap="round"><path d="M39 62q6 7 12 0"/><path d="M69 62q6 7 12 0"/></g>
-<g class="mouth-smile"><path d="M51 76h18a9 9 0 0 1-18 0z" fill="#b04a62"/><path d="M55 82q5 4 10 0z" fill="#ff9fb0"/></g>
-<ellipse class="mouth-o" cx="60" cy="82" rx="4.6" ry="5.6" fill="#b04a62"/>
-<g class="mouth-cry"><ellipse cx="60" cy="85" rx="7.5" ry="9.5" fill="#7a2d3a"/><ellipse cx="60" cy="91" rx="5" ry="3.2" fill="#ff8fa0"/></g>
-<g class="tears">
-<rect class="tear" x="36" y="71" width="9" height="38" rx="4.5" fill="#9ed8ff"/>
-<rect class="tear" x="75" y="71" width="9" height="38" rx="4.5" fill="#9ed8ff"/>
-<circle class="drop dl" cx="31" cy="66" r="2.6" fill="#9ed8ff"/><circle class="drop dl d2" cx="27" cy="73" r="1.9" fill="#9ed8ff"/>
-<circle class="drop dr" cx="89" cy="66" r="2.6" fill="#9ed8ff"/><circle class="drop dr d2" cx="93" cy="73" r="1.9" fill="#9ed8ff"/>
-</g>
-<g class="shakes" fill="none" stroke="#6b4a58" stroke-width="2.4" stroke-linecap="round"><path d="M11 36l-6-3M9 44l-7 0M109 36l6-3M111 44l7 0"/></g>
-<g class="sparkles" fill="#fff"><circle class="spark" cx="99" cy="30" r="3.2"/><circle class="spark sp2" cx="22" cy="39" r="2.4"/><circle class="spark sp3" cx="104" cy="50" r="1.8"/></g>
-</g>
-</svg></button>
+<button class="orb" id="orb" type="button" aria-labelledby="tap"><img class="bimg i-happy" src="baby-happy.webp" alt="" width="190" height="190" decoding="async"><img class="bimg i-cry" src="baby-cry.webp" alt="" width="190" height="190" decoding="async"></button>
 </div>
 <p class="tap" id="tap"></p>
 <p class="status" id="status" role="status"></p>
@@ -267,8 +218,6 @@ details .skins{justify-content:flex-start}
 <summary data-t="settings">Settings</summary>
 <label for="babyName"><span data-t="babyName">Baby’s first name</span><input class="control" id="babyName" type="text" maxlength="40" autocomplete="off" data-ph="namePh"></label>
 <label for="dob"><span data-t="birth">Birth date (optional)</span><input class="control" id="dob" type="date"></label>
-<p class="skinlabel" data-t="skinTitle">Baby’s skin tone</p>
-<div class="skins" id="skinsB" role="group" data-aria="skinTitle"></div>
 <div class="row"><label for="lang" style="margin:0" data-t="language">Language</label>
 <select class="control" id="lang" style="width:auto"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option></select></div>
 <label class="check autochk"><input type="checkbox" id="autoLull"><span data-t="autoLull">Play a lullaby automatically after a cry</span></label>
@@ -767,7 +716,6 @@ function startName(){
  if(!v){$('welcomeName').focus();return;}
  model.name=v;save();renderAll();
 }
-SKINS.forEach(k=>{const b=el('button','sw');b.type='button';b.dataset.skin=k;b.addEventListener('click',()=>{model.skin=k;save();renderAll();});$('skinsB').append(b);});
 $('vol').addEventListener('input',e=>{model.vol=Number(e.target.value)/100;if(lull.on)lull.out.gain.value=model.vol*0.35;save();});
 $('sleepT').addEventListener('change',e=>{model.timer=Number(e.target.value);save();if(lull.on){clearTimeout(lull.sleep);lull.sleep=model.timer>0?setTimeout(()=>stopLullaby(),model.timer*MIN):null;}});
 $('autoLull').addEventListener('change',e=>{model.auto=e.target.checked;save();});
