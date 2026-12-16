@@ -141,8 +141,8 @@ const T = {
 
 let lang = localStorage.getItem('lang') ||
   (['fr', 'de'].includes(navigator.language.slice(0, 2)) ? navigator.language.slice(0, 2) : 'en');
-const t = k => T[lang][k];
-const $ = id => document.getElementById(id);
+const t = function (k) { return T[lang][k]; };
+const $ = function (id) { return document.getElementById(id); };
 
 /* ---------- State ---------- */
 const MARGIN_DB = 12, GAP_MS = 1500, MIN_CRY_MS = 1200, COOLDOWN_MS = 4000;
@@ -151,7 +151,10 @@ let listening = false, floorDb = -60;
 let cry = null, lastAlertAt = 0, lastResult = null;
 let statusKey = 'ready', statusCls = '';
 
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const load = function (k, d) {
+  try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; }
+  catch (e) { return d; }
+};
 let times = load('times', {});
 let events = load('events', []);
 
@@ -178,34 +181,40 @@ function refreshCtx() {
 
 function renderLog() {
   const el = $('log');
-  if (!events.length) { el.innerHTML = <div class="small">${t('none')}</div>; return; }
-  el.innerHTML = events.slice().reverse().slice(0, 50).map(h => {
+  if (!events.length) { el.innerHTML = '<div class="small">' + t('none') + '</div>'; return; }
+  el.innerHTML = events.slice().reverse().slice(0, 50).map(function (h) {
     const label = h.key === 'unclear' ? t('unclear') : t('r_' + h.key);
-    return <div class="entry">${new Date(h.t).toLocaleTimeString(lang)} – ${label} (${h.dur}s, ~${h.pitch} Hz)</div>;
+    return '<div class="entry">' + new Date(h.t).toLocaleTimeString(lang) + ' – ' + label +
+      ' (' + h.dur + 's, ~' + h.pitch + ' Hz)</div>';
   }).join('');
 }
 
 function renderResult() {
   if (!lastResult) return;
-  const { s, total, ranked, unclear } = lastResult;
-  const top = ranked[0];
-  $('top').textContent = unclear ? t('unclear') : t('r_' + top);
-  $('ranks').innerHTML = ranked.map(k => {
+  const s = lastResult.s, total = lastResult.total, ranked = lastResult.ranked, unclear = lastResult.unclear;
+  const topKey = ranked[0];
+  $('top').textContent = unclear ? t('unclear') : t('r_' + topKey);
+  $('ranks').innerHTML = ranked.map(function (k) {
     const pct = Math.round(s[k] / total * 100);
-    return <div class="rname"><span>${t('r_' + k)}</span><span>${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>;
+    return '<div class="rname"><span>' + t('r_' + k) + '</span><span>' + pct + '%</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>';
   }).join('');
-  const list = unclear ? ranked.slice(0, 3).map(k => T[lang]['tips_' + k][0]) : T[lang]['tips_' + top];
-  $('tips').innerHTML = list.map(x => <li>${x}</li>).join('');
+  const list = unclear
+    ? ranked.slice(0, 3).map(function (k) { return T[lang]['tips_' + k][0]; })
+    : T[lang]['tips_' + topKey];
+  $('tips').innerHTML = list.map(function (x) { return '<li>' + x + '</li>'; }).join('');
   $('result').hidden = false;
 }
 
 function applyLang() {
   document.documentElement.lang = lang;
   document.title = t('title');
-  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    el.textContent = t(el.dataset.i18n);
+  });
   $('lang').value = lang;
   setStatus(statusKey, statusCls);
-  if (!listening) $('info').textContent = ${t('level')} / ${t('pitch')};
+  if (!listening) $('info').textContent = t('level') + ' / ' + t('pitch');
   refreshCtx(); renderLog(); renderResult();
 }
 
@@ -225,16 +234,16 @@ async function start() {
   floorDb = -60; cry = null; listening = true;
   $('start').disabled = true; $('stop').disabled = false;
   setStatus('listening', 'listening');
-  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+  try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   loop();
 }
 
 function stop() {
   listening = false;
   cancelAnimationFrame(raf);
-  stream?.getTracks().forEach(tr => tr.stop());
-  ctx?.close();
-  wakeLock?.release?.();
+  if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
+  if (ctx) ctx.close();
+  if (wakeLock && wakeLock.release) wakeLock.release();
   $('start').disabled = false; $('stop').disabled = true;
   setStatus('stopped', '');
   $('fill').style.width = '0';
@@ -276,8 +285,8 @@ function loop() {
   if (!cry && !loud) floorDb += (db - floorDb) * 0.01;
 
   $('fill').style.width = Math.max(0, Math.min(100, (db + 70) / 60 * 100)) + '%';
-  $('info').textContent =
-    ${t('level')} ${db.toFixed(0)} dB (${t('room')} ${floorDb.toFixed(0)}) | ${t('pitch')} ${voiced ? Math.round(p.hz) + ' Hz' : '—'};
+  $('info').textContent = t('level') + ' ' + db.toFixed(0) + ' dB (' + t('room') + ' ' + floorDb.toFixed(0) +
+    ') | ' + t('pitch') + ' ' + (voiced ? Math.round(p.hz) + ' Hz' : '—');
 
   handleFrame(db, p.hz, voiced, now);
   raf = requestAnimationFrame(loop);
@@ -306,13 +315,13 @@ function handleFrame(db, hz, voiced, now) {
 
 /* ---------- Scoring ---------- */
 function finish(c, dur) {
-  const ps = c.pitches.filter(x => x > 0).sort((a, b) => a - b);
+  const ps = c.pitches.filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
   const med = ps[Math.floor(ps.length / 2)] || 0;
   const rise = c.peakAt - c.start;
   const loudness = c.peak - floorDb;
   const pauseRatio = c.pauses / Math.max(1, dur / 1000);
   const age = +$('age').value;
-  const mins = k => times[k] ? (Date.now() - times[k]) / 60000 : null;
+  const mins = function (k) { return times[k] ? (Date.now() - times[k]) / 60000 : null; };
   const sFeed = mins('feed'), sDiaper = mins('diaper'), awake = mins('wake');
 
   const s = { pain: 1, hunger: 1, tired: 1, diaper: 1, comfort: 1 };
@@ -330,16 +339,16 @@ function finish(c, dur) {
   if (awake !== null && awake > awakeLimit) s.tired += 2;
 
   for (const k in s) s[k] = Math.max(0.1, s[k]);
-  const total = Object.values(s).reduce((a, b) => a + b, 0);
-  const ranked = Object.keys(s).sort((a, b) => s[b] - s[a]);
+  const total = Object.values(s).reduce(function (a, b) { return a + b; }, 0);
+  const ranked = Object.keys(s).sort(function (a, b) { return s[b] - s[a]; });
   const unclear = s[ranked[0]] / total < 0.3;
 
-  lastResult = { s, total, ranked, unclear };
+  lastResult = { s: s, total: total, ranked: ranked, unclear: unclear };
   renderResult();
 
   setStatus('detected', 'alert');
-  setTimeout(() => listening && setStatus('listening', 'listening'), 4000);
-  navigator.vibrate?.([200, 100, 200]);
+  setTimeout(function () { if (listening) setStatus('listening', 'listening'); }, 4000);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   beep();
 
   events.push({ t: Date.now(), key: unclear ? 'unclear' : ranked[0], dur: +(dur / 1000).toFixed(1), pitch: Math.round(med) });
@@ -354,18 +363,24 @@ function beep() {
     o.frequency.value = 880; g.gain.value = 0.08;
     o.connect(g); g.connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + 0.25);
-  } catch {}
+  } catch (e) {}
 }
 
 /* ---------- Wiring ---------- */
-document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-  times[b.dataset.k] = Date.now();
-  localStorage.setItem('times', JSON.stringify(times));
-  refreshCtx();
+document.querySelectorAll('[data-k]').forEach(function (b) {
+  b.onclick = function () {
+    times[b.dataset.k] = Date.now();
+    localStorage.setItem('times', JSON.stringify(times));
+    refreshCtx();
+  };
 });
 $('age').value = load('age', 1);
-$('age').onchange = e => localStorage.setItem('age', e.target.value);
-$('lang').onchange = e => { lang = e.target.value; localStorage.setItem('lang', lang); applyLang(); };
+$('age').onchange = function (e) { localStorage.setItem('age', e.target.value); };
+$('lang').onchange = function (e) {
+  lang = e.target.value;
+  localStorage.setItem('lang', lang);
+  applyLang();
+};
 $('start').onclick = start;
 $('stop').onclick = stop;
 setInterval(refreshCtx, 30000);
