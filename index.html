@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="themeColor" content="#fff1f2">
 <title>Baby Cry Helper</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Baby Cry">
 <style>
 :root{color-scheme:light;--bg1:#fff1f2;--bg2:#fef3c7;--bg3:#e0f2fe;--card:rgba(255,255,255,.84);--surface:#fff;--ink:#3b2f3a;--muted:#6a5a67;--line:#f0dfe6;--bar:#f7e9ef;--accent:#e11d48;--accent-soft:#ffe4ea;--accent2:#c4b5fd;--on-accent:#fff;--lav:#ece8f6;--focus:#6a4fb0;--warn:#fff1e2;--warnline:#df9a55;--shadow:0 8px 26px #78506e1a}
 :root[data-theme="dark"]{color-scheme:dark;--bg1:#1b1530;--bg2:#1a1a35;--bg3:#12203a;--card:rgba(40,34,70,.82);--surface:#2a2447;--ink:#f4ecff;--muted:#bcaed6;--line:#3d3563;--bar:#2f2956;--accent:#f9a8d4;--accent-soft:#3d2a5a;--accent2:#818cf8;--on-accent:#2a0f24;--lav:#352c58;--focus:#d6c4ff;--warn:#3a2b1d;--warnline:#c98a4b;--shadow:0 8px 26px #0005}
@@ -634,6 +640,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&session)st
 window.addEventListener('pagehide',()=>{if(session)stopListening('paused');});
 setInterval(renderCare,30000);
 renderAll();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
