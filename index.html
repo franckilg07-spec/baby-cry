@@ -1,517 +1,657 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Baby Cry Helper</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" id="themeColor" content="#f5f7f2">
+<title>Little Hush</title>
 <style>
 :root{
-  --bg1:#fff1f2; --bg2:#fef3c7; --bg3:#e0f2fe;
-  --card:rgba(255,255,255,.78); --text:#4a3b47; --sub:#8b7a88;
-  --accent:#fb7185; --accent2:#c4b5fd; --line:#f3e3e8; --bar:#f5e9ee;
+  color-scheme:light;
+  --bg:#f5f7f2;--card:#fff;--ink:#1a302a;--muted:#52665e;
+  --line:#dae5dd;--soft:#ebf4ed;--accent:#205d4b;
+  --lav:#eee9f8;--hero:#d9ebdf;--focus:#7154a9;
+  --shadow:0 12px 36px #263e3210;
 }
-body.night{
-  --bg1:#1b1530; --bg2:#1a1a35; --bg3:#12203a;
-  --card:rgba(40,34,70,.75); --text:#f1e9ff; --sub:#a99bc4;
-  --accent:#f9a8d4; --accent2:#818cf8; --line:#3a3260; --bar:#2c2650;
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111c19;--card:#192824;--ink:#edf5ee;--muted:#b7c9bf;
+  --line:#364941;--soft:#243a31;--accent:#b0e3ce;
+  --lav:#302945;--hero:#223b31;--focus:#c7afff;
+  --shadow:0 12px 36px #0003;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;
-  color:var(--text); min-height:100vh; padding:16px 16px 40px;
-  background:linear-gradient(160deg,var(--bg1),var(--bg2) 50%,var(--bg3));
-  display:flex; flex-direction:column; align-items:center; gap:14px;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--focus);outline-offset:3px
 }
-.topbar{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.topbar .right{display:flex;gap:8px}
-select,input[type=date]{
-  padding:8px 10px;border-radius:12px;border:1px solid var(--line);
-  background:var(--card);color:var(--text);font-size:.9rem;font-family:inherit;
-}
-body.night input[type=date]{color-scheme:dark}
-.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:1rem;cursor:pointer}
-h1{font-size:1.5rem;text-align:center;line-height:1.2}
-.tagline{font-size:.85rem;color:var(--sub);text-align:center;margin-top:-8px}
-
-.stage{position:relative;width:270px;height:270px;display:flex;align-items:center;justify-content:center;margin-top:4px}
-.halo{position:absolute;width:190px;height:190px;border-radius:50%;
-  background:radial-gradient(circle,rgba(251,113,133,.38),rgba(196,181,253,.18) 70%,transparent);
-  transition:transform .08s linear;z-index:1}
-.ring{position:absolute;width:190px;height:190px;border-radius:50%;
-  border:2px solid var(--accent);opacity:0;z-index:1}
-.stage.on .ring{animation:ripple 2.6s ease-out infinite}
-.stage.on .ring.r2{animation-delay:1.3s}
-@keyframes ripple{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}
-.mic{
-  position:relative;z-index:2;width:190px;height:190px;border-radius:50%;border:none;cursor:pointer;
-  background:linear-gradient(145deg,#fda4af,var(--accent2));
-  box-shadow:0 14px 36px rgba(251,113,133,.45),inset 0 -6px 14px rgba(255,255,255,.35);
-  font-size:78px;line-height:1;display:flex;align-items:center;justify-content:center;
-  transition:transform .15s;
-}
-.mic:active{transform:scale(.96)}
-.mic.alert{background:linear-gradient(145deg,#fb923c,#f43f5e)}
-.stat{font-size:1.05rem;font-weight:700;text-align:center;min-height:1.4em;margin-top:-6px}
-.info{font-size:.78rem;color:var(--sub);text-align:center;min-height:1.2em;margin-top:-8px}
-
-.card{width:100%;max-width:420px;background:var(--card);border-radius:22px;padding:16px;
-  box-shadow:0 6px 20px rgba(120,80,110,.10);backdrop-filter:blur(6px)}
-.card h2{font-size:.95rem;margin-bottom:10px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.age{font-weight:700;color:var(--accent)}
-.chips{display:flex;gap:8px;margin-top:4px}
-.chip{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:16px;
-  padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;font-size:.85rem}
-.chip .em{font-size:1.6rem}
-.chip small{color:var(--sub);font-size:.7rem}
-.chip:active{background:var(--bar)}
-
-.reason{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.reason .em{font-size:2.4rem}
-.reason .name{font-size:1.25rem;font-weight:800}
-.reason .lbl{font-size:.75rem;color:var(--sub)}
-.rname{display:flex;justify-content:space-between;font-size:.88rem}
-.bar{height:9px;border-radius:5px;background:var(--bar);overflow:hidden;margin:3px 0 9px}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,#fda4af,var(--accent2))}
-ul{padding-left:18px;font-size:.88rem;line-height:1.55}
-.safety{margin-top:10px;font-size:.78rem;line-height:1.4;color:var(--sub);background:var(--bar);border-radius:12px;padding:10px}
-.entry{padding:7px 0;border-bottom:1px solid var(--line);font-size:.82rem}
-#log{max-height:200px;overflow-y:auto}
-.small{font-size:.8rem;color:var(--sub)}
-.note{font-size:.72rem;color:var(--sub);text-align:center;max-width:380px;line-height:1.4}
 [hidden]{display:none!important}
+.wrap{max-width:980px;margin:auto;padding:20px clamp(14px,4vw,36px) 36px}
+.top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top{margin-bottom:20px}
+.brand,.controls{display:flex;align-items:center;gap:8px}
+.brand{font-weight:780;letter-spacing:-.03em}
+.brand-mark,.tile-icon{
+  display:grid;place-items:center;width:37px;height:37px;
+  border-radius:12px;background:var(--soft);color:var(--accent)
+}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.control,.secondary,.quick{
+  background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px 11px
+}
+.theme{width:44px;padding:0;display:grid;place-items:center}
+.grid,.stack{display:grid;gap:15px;align-content:start}
+.card,.hero{
+  min-width:0;padding:clamp(16px,4vw,26px);border:1px solid var(--line);
+  border-radius:24px;background:var(--card);box-shadow:var(--shadow)
+}
+.hero{text-align:center;background:radial-gradient(ellipse at 50% 62%,var(--hero),transparent 74%),var(--card);overflow:hidden}
+.badge,.age{display:inline-block;background:var(--soft);color:var(--accent);border-radius:100px;padding:5px 11px;font-size:.84rem;font-weight:700}
+.badge::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.07;letter-spacing:-.045em;margin:15px 0 10px;text-wrap:balance}
+h2{font-size:1.12rem;letter-spacing:-.02em}
+p,small,time{color:var(--muted)}
+.orb-area{height:196px;position:relative;display:grid;place-items:center;isolation:isolate}
+.ring{position:absolute;width:168px;height:168px;border:1px solid var(--accent);opacity:.2;border-radius:50%;pointer-events:none}
+.outer{width:188px;height:188px;opacity:.11}
+.listening .ring{animation:pulse 2.2s ease-out infinite}
+.listening .outer{animation-delay:.45s}
+@keyframes pulse{from{transform:scale(.81);opacity:.35}to{transform:scale(1.09);opacity:0}}
+.orb{
+  z-index:1;display:grid;place-items:center;width:144px;height:144px;
+  border:5px solid #ffffff36;border-radius:50%;color:#fff;
+  background:linear-gradient(145deg,#2c775f,#154d43);box-shadow:0 15px 36px #104b4655
+}
+.orb .icon{width:51px;height:51px;stroke-width:1.4}
+.orb:active{transform:scale(.97)}
+.tap{color:var(--ink);font-size:1.08rem;font-weight:760}
+.status{min-height:3em;font-size:.9rem;max-width:37ch;margin:5px auto 10px}
+.error{background:var(--lav);color:var(--ink);padding:6px;border-radius:9px}
+.meter{height:5px;max-width:160px;margin:0 auto 12px;border-radius:20px;background:var(--line);overflow:hidden}
+.meter span{display:block;width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.secondary{color:var(--accent);font-weight:670}
+.secondary:hover,.quick:hover{background:var(--soft)}
+.caption{font-size:.87rem;margin-top:5px}
+.date{display:block;width:100%;margin-top:5px}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(89px,1fr));gap:7px;margin-top:12px}
+.quick{display:grid;justify-items:center;gap:4px;padding:8px 4px;font-size:.83rem;font-weight:700;text-align:center}
+.quick .tile-icon{background:var(--lav);color:var(--ink);width:34px;height:34px}
+.quick small{font-weight:500;overflow-wrap:anywhere}
+.checks,.history{list-style:none;padding:0;margin:12px 0 0}
+.checks{display:grid;gap:7px}
+.checks label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;background:var(--soft);border-radius:11px}
+.checks input{width:19px;height:19px;min-height:0;accent-color:var(--accent);flex:none}
+.history{max-height:270px;overflow:auto}
+.history li{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.history time{font-size:.84rem}
+.notice{background:var(--lav);border-radius:16px;padding:13px 15px;font-size:.88rem}
+.notice p{color:var(--ink)}
+footer{margin-top:18px;font-size:.85rem}
+footer button,#undo{margin-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:730px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.listening .ring{animation:none}}
 </style>
 </head>
 <body>
-
-<div class="topbar">
-  <button class="iconbtn" id="nightBtn">🌙</button>
-  <select id="langSel">
-    <option value="en">English</option>
-    <option value="fr">Français</option>
-    <option value="de">Deutsch</option>
-  </select>
-</div>
-
-<h1 data-i18n="title"></h1>
-<div class="tagline" data-i18n="sub"></div>
-
-<div class="stage" id="stage">
-  <div class="ring"></div><div class="ring r2"></div>
-  <div class="halo" id="halo"></div>
-  <button class="mic" id="mic"><span id="micIcon">👶</span></button>
-</div>
-<div class="stat" id="stat" data-i18n="ready"></div>
-<div class="info" id="info"></div>
-
-<div class="card">
-  <div class="row">
-    <span><span data-i18n="birth"></span></span>
-    <input type="date" id="dob" />
-  </div>
-  <div class="row" style="margin-top:8px">
-    <span class="small" data-i18n="ageLabel"></span>
-    <span class="age" id="ageText">—</span>
-  </div>
-</div>
-
-<div class="card">
-  <h2 data-i18n="context"></h2>
-  <div class="chips">
-    <button class="chip" data-k="feed"><span class="em">🍼</span><span data-i18n="fed"></span><small id="tFeed">—</small></button>
-    <button class="chip" data-k="diaper"><span class="em">🧷</span><span data-i18n="diaperBtn"></span><small id="tDiaper">—</small></button>
-    <button class="chip" data-k="wake"><span class="em">☀️</span><span data-i18n="woke"></span><small id="tWake">—</small></button>
-  </div>
-</div>
-
-<div id="result" class="card" hidden>
-  <div class="reason">
-    <div class="em" id="topEmoji">🤔</div>
-    <div>
-      <div class="lbl" data-i18n="mostLikely"></div>
-      <div class="name" id="topReason">—</div>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21l7.1-6.4 1.7-1.7a5 5 0 0 0 0-7.1Z"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+  <symbol id="bottle" viewBox="0 0 24 24"><path d="M8 8h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2Zm2 0V6l2-3 2 3v2m-6 4h3m-3 4h3"/></symbol>
+  <symbol id="nappy" viewBox="0 0 24 24"><path d="M3 6h18v6c0 4-4 7-9 7s-9-3-9-7Zm0 4c5 0 7 3 7 8m11-8c-5 0-7 3-7 8"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+</svg>
+<div class="wrap">
+  <noscript>Enable JavaScript to use Little Hush. Activez JavaScript. Bitte JavaScript aktivieren.</noscript>
+  <header class="top">
+    <div class="brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></span>Little Hush</div>
+    <div class="controls">
+      <label class="sr" for="lang" data-t="language">Language</label>
+      <select class="control" id="lang">
+        <option value="en" lang="en">English</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
+      <button class="control theme" id="theme" type="button" aria-label="Night mode" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
+      </button>
     </div>
-  </div>
-  <div id="ranks"></div>
-  <ul id="tips"></ul>
-  <div class="safety">
-    <div data-i18n="safety"></div>
-    <div id="safetyYoung" style="margin-top:6px;font-weight:700" data-i18n="safetyYoung"></div>
-  </div>
-</div>
+  </header>
 
-<div class="card">
-  <h2 data-i18n="recent"></h2>
-  <div id="log"></div>
-</div>
+  <main class="grid">
+    <div class="stack">
+      <section class="hero" aria-labelledby="title">
+        <span class="badge" id="micState">Microphone off</span>
+        <h1 id="title" data-t="title">One thing at a time.</h1>
+        <p data-t="intro">Take a moment to listen, then check what your baby might need.</p>
+        <div class="orb-area" id="stage">
+          <div class="ring" aria-hidden="true"></div>
+          <div class="ring outer" aria-hidden="true"></div>
+          <button class="orb" id="mic" type="button" aria-labelledby="tap">
+            <svg class="icon" aria-hidden="true"><use id="micIcon" href="#wave"/></svg>
+          </button>
+        </div>
+        <p class="tap" id="tap">Tap to listen</p>
+        <p class="status" id="status" role="status">A short sound check, up to 10 seconds.</p>
+        <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+        <button class="secondary" id="demo" type="button" data-t="demo">Try without microphone</button>
+      </section>
 
-<p class="note" data-i18n="note"></p>
+      <section class="card" aria-labelledby="checksTitle">
+        <h2 id="checksTitle" data-t="checks">What to check</h2>
+        <p class="caption" data-t="checkHelp">Use what you notice, not the sound level, to decide what to check first.</p>
+        <ul class="checks">
+          <li><label><input type="checkbox"><span data-t="checkFeed">Look for feeding cues.</span></label></li>
+          <li><label><input type="checkbox"><span data-t="checkDiaper">Check the diaper and clothing.</span></label></li>
+          <li><label><input type="checkbox"><span data-t="checkRest">Consider a quieter space.</span></label></li>
+          <li><label><input type="checkbox"><span data-t="checkComfort">Try holding and comforting your baby.</span></label></li>
+        </ul>
+      </section>
+      <aside class="notice"><p data-t="notice">A sound check cannot tell why your baby is crying or whether they are well. Don’t use Little Hush as a baby monitor or to decide whether to seek medical help.</p></aside>
+    </div>
+
+    <div class="stack">
+      <section class="card" aria-labelledby="babyTitle">
+        <div class="row"><h2 id="babyTitle" data-t="profile">Your baby</h2><output id="age" class="age" for="dob">Age not set</output></div>
+        <p class="caption"><label for="dob" data-t="birth">Birth date · optional</label></p>
+        <input class="control date" type="date" id="dob" aria-describedby="dateHelp">
+        <p class="caption" id="dateHelp" data-t="dateHelp">Edit or clear any time. Birth day counts as day 0.</p>
+      </section>
+
+      <section class="card" aria-labelledby="careTitle">
+        <h2 id="careTitle" data-t="care">Care log</h2>
+        <p class="caption" data-t="careHelp">Tap to mark what you just did.</p>
+        <div class="quick-grid">
+          <button class="quick" type="button" data-action="feed"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#bottle"/></svg></span><span data-t="feed">Fed</span><small id="feedTime">—</small></button>
+          <button class="quick" type="button" data-action="diaper"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#nappy"/></svg></span><span data-t="diaper">Changed</span><small id="diaperTime">—</small></button>
+          <button class="quick" type="button" data-action="wake"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></span><span data-t="wake">Woke up</span><small id="wakeTime">—</small></button>
+        </div>
+        <p class="sr" id="careStatus" role="status"></p>
+        <button class="secondary" type="button" id="undo" data-t="undo" hidden>Undo last entry</button>
+      </section>
+
+      <section class="card" aria-labelledby="activityTitle">
+        <h2 id="activityTitle" data-t="activity">Recent activity</h2>
+        <p class="caption" id="empty" data-t="empty">Care entries and completed sound checks will appear here.</p>
+        <ul class="history" id="history"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p data-t="privacy">Audio is analyzed in this tab, not recorded or uploaded. This browser stores your preferences, optional birth date, and recent activity.</p>
+    <p class="caption" id="storageWarning" data-t="storageWarning" hidden>Browser storage is unavailable. Changes may not survive a reload.</p>
+    <button class="secondary" id="clear" type="button" data-t="clear">Clear this app’s data</button>
+  </footer>
+</div>
 
 <script>
-/* ---------- Translations ---------- */
-const T = {
+'use strict';
+
+const text = {
   en: {
-    title: 'Why is baby crying?', sub: 'Gentle guesses, not a diagnosis',
-    ready: 'Tap to listen', listening: 'Listening… tap to stop', stopped: 'Stopped – tap to listen', detected: 'Cry detected',
-    birth: 'Birth date', ageLabel: 'Age:', setBirth: 'Set the birth date',
-    context: 'Quick log (tap when done)', fed: 'Fed', diaperBtn: 'Diaper', woke: 'Woke up',
-    mostLikely: 'Most likely', unclear: 'Unclear – check the basics',
-    recent: 'Recent cries', none: 'No cries yet',
-    note: 'Heuristic helper only, not medical advice. Audio alone cannot reliably tell why a baby cries.',
-    safety: 'Call your doctor if baby has a fever, cries inconsolably for a long time, has trouble breathing, or seems unusually floppy or drowsy.',
-    safetyYoung: 'Under 3 months: a fever always needs a doctor right away.',
-    level: 'Level', room: 'room', pitch: 'Pitch', perm: 'Microphone permission needed.',
-    agoMin: '{m} min ago', agoH: '{h}h {m}m ago',
-    ud1: 'day', ud: 'days', uw1: 'week', uw: 'weeks', um1: 'month', um: 'months', uy1: 'year', uy: 'years',
-    r_pain: 'Pain / discomfort', r_hunger: 'Hunger', r_tired: 'Tired',
-    r_diaper: 'Diaper / temperature', r_comfort: 'Wants cuddles',
-    tips_pain: ['Check for tight clothing or hair around fingers/toes', 'Look for gas, reflux or fever', 'Hold upright and burp'],
-    tips_hunger: ['Offer a feed', 'Look for rooting or hands-to-mouth'],
-    tips_tired: ['Dim lights, reduce noise', 'Look for yawning or eye rubbing'],
-    tips_diaper: ['Check the diaper', 'Feel neck/back: too hot or cold?'],
-    tips_comfort: ['Pick up and hold close', 'Shush, sway, or offer a pacifier']
+    language:'Language', night:'Night mode',
+    title:'One thing at a time.',
+    intro:'Take a moment to listen, then check what your baby might need.',
+    off:'Microphone off', on:'Microphone on', tap:'Tap to listen', stop:'Tap to stop',
+    ready:'A short sound check, up to 10 seconds.', opening:'Opening microphone…',
+    listening:'Listening. Stay on this screen.',
+    sound:'Sound detected. The app can’t tell whether it was your baby.',
+    quiet:'No clear sound picked up during this check.',
+    stopped:'Sound check stopped. No result saved.',
+    paused:'Sound check ended when you left this screen.',
+    denied:'Microphone access was blocked. Allow it in your browser’s site settings, then try again.',
+    missing:'No microphone found. Check that one is available.',
+    unsupported:'Microphone unavailable here. Open the published HTTPS page or try the demo.',
+    error:'The microphone did not start or was interrupted. Try again.',
+    demo:'Try without microphone',
+    demoResult:'Demo: after listening, use the checklist below. The microphone stayed off.',
+    checks:'What to check',
+    checkHelp:'Use what you notice, not the sound level, to decide what to check first.',
+    checkFeed:'Look for feeding cues.', checkDiaper:'Check the diaper and clothing.',
+    checkRest:'Consider a quieter space.', checkComfort:'Try holding and comforting your baby.',
+    notice:'A sound check cannot tell why your baby is crying or whether they are well. Don’t use Little Hush as a baby monitor or to decide whether to seek medical help.',
+    profile:'Your baby', birth:'Birth date · optional',
+    dateHelp:'Edit or clear any time. Birth day counts as day 0.',
+    invalid:'Choose today or an earlier date.', noAge:'Age not set', dayZero:'Birth day · 0 days old',
+    care:'Care log', careHelp:'Tap to mark what you just did.',
+    feed:'Fed', diaper:'Changed', wake:'Woke up', undo:'Undo last entry',
+    saved:'Care entry added.', undone:'Care entry removed.',
+    activity:'Recent activity', empty:'Care entries and completed sound checks will appear here.',
+    soundLog:'Sound picked up', quietLog:'No clear sound picked up',
+    privacy:'Audio is analyzed in this tab, not recorded or uploaded. This browser stores your preferences, optional birth date, and recent activity.',
+    storageWarning:'Browser storage is unavailable. Changes may not survive a reload.',
+    clear:'Clear this app’s data',
+    confirm:'Clear the birth date, activity and preferences from this browser?'
   },
   fr: {
-    title: 'Pourquoi bébé pleure ?', sub: 'Des pistes douces, pas un diagnostic',
-    ready: 'Appuyez pour écouter', listening: 'Écoute… appuyez pour arrêter', stopped: 'Arrêté – appuyez pour écouter', detected: 'Pleurs détectés',
-    birth: 'Date de naissance', ageLabel: 'Âge :', setBirth: 'Indiquez la date de naissance',
-    context: 'Notes rapides (appuyez quand c’est fait)', fed: 'Nourri', diaperBtn: 'Couche', woke: 'Réveillé',
-    mostLikely: 'Le plus probable', unclear: 'Incertain – vérifiez les bases',
-    recent: 'Pleurs récents', none: 'Aucun pleur pour l’instant',
-    note: 'Aide approximative, pas un avis médical. L’audio seul ne permet pas de savoir avec certitude pourquoi un bébé pleure.',
-    safety: 'Appelez votre médecin en cas de fièvre, de pleurs inconsolables très longs, de difficultés respiratoires ou si bébé semble anormalement mou ou somnolent.',
-    safetyYoung: 'Moins de 3 mois : une fièvre nécessite toujours un avis médical immédiat.',
-    level: 'Niveau', room: 'ambiance', pitch: 'Hauteur', perm: 'Autorisation du micro nécessaire.',
-    agoMin: 'il y a {m} min', agoH: 'il y a {h} h {m} min',
-    ud1: 'jour', ud: 'jours', uw1: 'semaine', uw: 'semaines', um1: 'mois', um: 'mois', uy1: 'an', uy: 'ans',
-    r_pain: 'Douleur / inconfort', r_hunger: 'Faim', r_tired: 'Fatigue',
-    r_diaper: 'Couche / température', r_comfort: 'Envie de câlins',
-    tips_pain: ['Vérifiez les vêtements serrés ou un cheveu autour des doigts/orteils', 'Cherchez des gaz, un reflux ou de la fièvre', 'Tenez le bébé droit et faites-le roter'],
-    tips_hunger: ['Proposez à manger', 'Cherchez le réflexe de fouissement ou les mains à la bouche'],
-    tips_tired: ['Baissez la lumière et le bruit', 'Cherchez des bâillements ou des yeux frottés'],
-    tips_diaper: ['Vérifiez la couche', 'Touchez la nuque/le dos : trop chaud ou froid ?'],
-    tips_comfort: ['Prenez-le tout contre vous', 'Chuchotez, bercez ou proposez une tétine']
+    language:'Langue', night:'Mode nuit',
+    title:'Une chose à la fois.',
+    intro:'Prenez un instant pour écouter, puis vérifiez ce dont bébé pourrait avoir besoin.',
+    off:'Micro désactivé', on:'Micro activé', tap:'Appuyez pour écouter', stop:'Appuyez pour arrêter',
+    ready:'Un test sonore de 10 secondes au maximum.', opening:'Activation du micro…',
+    listening:'Écoute en cours. Restez sur cet écran.',
+    sound:'Un son a été détecté. L’application ne peut pas dire s’il venait de votre bébé.',
+    quiet:'Aucun son net n’a été capté pendant ce test.',
+    stopped:'Test interrompu. Aucun résultat enregistré.',
+    paused:'Le test s’est arrêté quand vous avez quitté cet écran.',
+    denied:'L’accès au micro a été bloqué. Autorisez-le dans les paramètres du site, puis réessayez.',
+    missing:'Aucun micro détecté. Vérifiez qu’un micro est disponible.',
+    unsupported:'Micro indisponible ici. Ouvrez le site HTTPS publié ou essayez la démo.',
+    error:'Le micro n’a pas démarré ou a été interrompu. Réessayez.',
+    demo:'Essayer sans micro',
+    demoResult:'Démo : après l’écoute, utilisez la liste ci-dessous. Le micro est resté désactivé.',
+    checks:'Points à vérifier',
+    checkHelp:'Fiez-vous à vos observations, pas au volume du son, pour choisir quoi vérifier en premier.',
+    checkFeed:'Repérez les signes de faim.', checkDiaper:'Vérifiez la couche et les vêtements.',
+    checkRest:'Voyez si bébé a besoin d’un endroit plus calme.',
+    checkComfort:'Prenez bébé dans vos bras pour le réconforter.',
+    notice:'Ce test sonore ne permet pas de savoir pourquoi bébé pleure ni s’il va bien. N’utilisez pas Little Hush comme babyphone ni pour décider s’il faut consulter.',
+    profile:'Votre bébé', birth:'Date de naissance · facultative',
+    dateHelp:'Modifiable ou effaçable à tout moment. La naissance correspond au jour 0.',
+    invalid:'Choisissez la date du jour ou une date antérieure.', noAge:'Âge non renseigné',
+    dayZero:'Jour de naissance · 0 jour',
+    care:'Suivi des soins', careHelp:'Appuyez pour noter une action terminée.',
+    feed:'Repas donné', diaper:'Couche changée', wake:'Réveil', undo:'Annuler la dernière saisie',
+    saved:'Entrée ajoutée.', undone:'Entrée supprimée.',
+    activity:'Activité récente', empty:'Les soins et les tests sonores terminés apparaîtront ici.',
+    soundLog:'Son capté', quietLog:'Aucun son net capté',
+    privacy:'Le son est analysé dans cet onglet, sans être enregistré ni envoyé. Ce navigateur conserve vos préférences, la date de naissance facultative et l’activité récente.',
+    storageWarning:'Le stockage du navigateur est indisponible. Les modifications peuvent être perdues au rechargement.',
+    clear:'Effacer les données de l’application',
+    confirm:'Effacer la date de naissance, l’activité et les préférences dans ce navigateur ?'
   },
   de: {
-    title: 'Warum weint das Baby?', sub: 'Sanfte Hinweise, keine Diagnose',
-    ready: 'Zum Zuhören tippen', listening: 'Höre zu… zum Stoppen tippen', stopped: 'Gestoppt – zum Zuhören tippen', detected: 'Schreien erkannt',
-    birth: 'Geburtsdatum', ageLabel: 'Alter:', setBirth: 'Geburtsdatum eintragen',
-    context: 'Kurz notieren (beim Erledigen tippen)', fed: 'Gefüttert', diaperBtn: 'Windel', woke: 'Aufgewacht',
-    mostLikely: 'Am wahrscheinlichsten', unclear: 'Unklar – Grundlagen prüfen',
-    recent: 'Letzte Schreiphasen', none: 'Noch kein Schreien',
-    note: 'Nur eine grobe Hilfe, kein medizinischer Rat. Allein am Ton lässt sich der Grund fürs Weinen nicht sicher erkennen.',
-    safety: 'Rufen Sie den Arzt bei Fieber, sehr langem untröstlichem Schreien, Atemproblemen oder wenn das Baby ungewöhnlich schlaff oder schläfrig wirkt.',
-    safetyYoung: 'Unter 3 Monaten: Fieber braucht immer sofort einen Arzt.',
-    level: 'Pegel', room: 'Raum', pitch: 'Tonhöhe', perm: 'Mikrofonzugriff erforderlich.',
-    agoMin: 'vor {m} Min.', agoH: 'vor {h} Std. {m} Min.',
-    ud1: 'Tag', ud: 'Tage', uw1: 'Woche', uw: 'Wochen', um1: 'Monat', um: 'Monate', uy1: 'Jahr', uy: 'Jahre',
-    r_pain: 'Schmerz / Unwohlsein', r_hunger: 'Hunger', r_tired: 'Müdigkeit',
-    r_diaper: 'Windel / Temperatur', r_comfort: 'Will kuscheln',
-    tips_pain: ['Auf enge Kleidung oder Haare um Finger/Zehen achten', 'Auf Blähungen, Reflux oder Fieber achten', 'Aufrecht halten und aufstoßen lassen'],
-    tips_hunger: ['Etwas zu trinken anbieten', 'Auf Suchen mit dem Mund oder Hände am Mund achten'],
-    tips_tired: ['Licht dimmen, Lärm verringern', 'Auf Gähnen oder Augenreiben achten'],
-    tips_diaper: ['Windel prüfen', 'Nacken/Rücken fühlen: zu warm oder kalt?'],
-    tips_comfort: ['Hochnehmen und nah halten', 'Leise schhh-en, wiegen oder Schnuller anbieten']
+    language:'Sprache', night:'Nachtmodus',
+    title:'Eins nach dem anderen.',
+    intro:'Hör kurz hin und schau dann, was dein Baby brauchen könnte.',
+    off:'Mikrofon aus', on:'Mikrofon an', tap:'Tippen zum Zuhören', stop:'Tippen zum Stoppen',
+    ready:'Ein kurzer Hörtest von höchstens 10 Sekunden.', opening:'Mikrofon wird geöffnet…',
+    listening:'Hörtest läuft. Bleib auf diesem Bildschirm.',
+    sound:'Ein Geräusch wurde erkannt. Die App kann nicht sagen, ob es von deinem Baby kam.',
+    quiet:'Bei diesem Test wurde kein deutliches Geräusch erfasst.',
+    stopped:'Hörtest abgebrochen. Kein Ergebnis gespeichert.',
+    paused:'Der Hörtest wurde beim Verlassen des Bildschirms beendet.',
+    denied:'Der Mikrofonzugriff wurde blockiert. Erlaube ihn in den Website-Einstellungen und versuche es erneut.',
+    missing:'Kein Mikrofon gefunden. Prüfe, ob eines verfügbar ist.',
+    unsupported:'Mikrofon hier nicht verfügbar. Öffne die veröffentlichte HTTPS-Seite oder probiere die Demo.',
+    error:'Das Mikrofon konnte nicht gestartet werden oder wurde unterbrochen. Versuche es erneut.',
+    demo:'Ohne Mikrofon ausprobieren',
+    demoResult:'Demo: Nutze nach dem Zuhören die Checkliste unten. Das Mikrofon blieb aus.',
+    checks:'Was du prüfen kannst',
+    checkHelp:'Entscheide anhand deiner Beobachtungen, nicht anhand der Lautstärke, was du zuerst prüfst.',
+    checkFeed:'Achte auf Hungerzeichen.', checkDiaper:'Prüfe Windel und Kleidung.',
+    checkRest:'Schau, ob dein Baby einen ruhigeren Ort braucht.',
+    checkComfort:'Nimm dein Baby auf den Arm und tröste es.',
+    notice:'Der Hörtest zeigt nicht, warum dein Baby weint oder ob es ihm gut geht. Verwende Little Hush weder als Babyphone noch als Entscheidungshilfe dafür, ob ärztliche Hilfe nötig ist.',
+    profile:'Dein Baby', birth:'Geburtsdatum · optional',
+    dateHelp:'Jederzeit änderbar oder löschbar. Der Geburtstag zählt als Tag 0.',
+    invalid:'Wähle heute oder ein früheres Datum.', noAge:'Alter nicht angegeben',
+    dayZero:'Geburtstag · 0 Tage alt',
+    care:'Pflegetagebuch', careHelp:'Tippe, wenn du etwas erledigt hast.',
+    feed:'Gefüttert', diaper:'Gewickelt', wake:'Aufgewacht', undo:'Letzten Eintrag rückgängig machen',
+    saved:'Eintrag hinzugefügt.', undone:'Eintrag entfernt.',
+    activity:'Letzte Aktivitäten', empty:'Pflegeeinträge und abgeschlossene Hörtests erscheinen hier.',
+    soundLog:'Geräusch erfasst', quietLog:'Kein deutliches Geräusch erfasst',
+    privacy:'Der Ton wird in diesem Tab ausgewertet, nicht aufgenommen oder hochgeladen. Dieser Browser speichert Einstellungen, das optionale Geburtsdatum und letzte Aktivitäten.',
+    storageWarning:'Der Browserspeicher ist nicht verfügbar. Änderungen können beim Neuladen verloren gehen.',
+    clear:'App-Daten löschen',
+    confirm:'Geburtsdatum, Aktivitäten und Einstellungen in diesem Browser löschen?'
   }
 };
-const EMOJI = { pain: '😣', hunger: '🍼', tired: '😴', diaper: '🧷', comfort: '🤱', unclear: '🤔' };
 
-let lang = localStorage.getItem('lang') ||
-  (['fr', 'de'].includes(navigator.language.slice(0, 2)) ? navigator.language.slice(0, 2) : 'en');
-const t = function (k) { return T[lang][k]; };
-const $ = function (id) { return document.getElementById(id); };
+const $ = id => document.getElementById(id);
+const key = 'little-hush.v1';
+const languages = ['en','fr','de'];
+const actions = ['feed','diaper','wake'];
+const kinds = actions.concat(['soundLog','quietLog']);
+const themeQuery = matchMedia('(prefers-color-scheme: dark)');
 
-/* ---------- State ---------- */
-const MARGIN_DB = 12, GAP_MS = 1500, MIN_CRY_MS = 1200, COOLDOWN_MS = 4000;
-const FEED_LIMIT = [120, 150, 180, 210, 270];
-const AWAKE_LIMIT = [60, 90, 120, 150, 210];
-let ctx, analyser, stream, buf, raf, wakeLock;
-let listening = false, floorDb = -60;
-let cry = null, lastAlertAt = 0, lastResult = null;
-let statusKey = 'ready', statusCls = '';
-
-const load = function (k, d) {
-  try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; }
-  catch (e) { return d; }
-};
-let times = load('times', {});
-let events = load('events', []);
-
-/* ---------- Baby age ---------- */
-function ageDays() {
-  const d = localStorage.getItem('dob');
-  if (!d) return null;
-  const ms = Date.now() - new Date(d + 'T00:00:00').getTime();
-  if (isNaN(ms)) return null;
-  return Math.max(0, Math.floor(ms / 86400000));
+function defaults() {
+  const preferred = (navigator.languages || [navigator.language])
+    .map(x => String(x).slice(0,2).toLowerCase()).find(x => languages.includes(x));
+  return {lang:preferred || 'en', theme:null, dob:'', history:[]};
 }
-function ageBand(days) {
-  if (days === null) return 2;
-  if (days < 28) return 0;
-  if (days < 91) return 1;
-  if (days < 183) return 2;
-  if (days < 365) return 3;
-  return 4;
+
+let storageOK = true;
+function load() {
+  const state = defaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+    if (languages.includes(saved.lang)) state.lang = saved.lang;
+    if (['light','dark'].includes(saved.theme)) state.theme = saved.theme;
+    if (typeof saved.dob === 'string') state.dob = saved.dob;
+    if (Array.isArray(saved.history)) {
+      state.history = saved.history.filter(e =>
+        e && kinds.includes(e.kind) && Number.isFinite(e.t) &&
+        e.t > 0 && e.t <= 8640000000000000
+      ).slice(0,60);
+    }
+  } catch (e) {
+    if (e.name !== 'SyntaxError') storageOK = false;
+  }
+  return state;
 }
-function plural(n, k) { return n + ' ' + (n === 1 ? t(k + '1') : t(k)); }
-function ageText(days) {
-  if (days === null) return t('setBirth');
-  if (days < 14) return plural(days, 'ud');
-  if (days < 84) return plural(Math.floor(days / 7), 'uw');
-  if (days < 730) return plural(Math.floor(days / 30.44), 'um');
-  return plural(Math.floor(days / 365.25), 'uy');
+
+let model = load();
+let session = null;
+let undoEntry = null;
+let statusKey = 'ready';
+let careKey = '';
+const t = name => text[model.lang][name];
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(model));
+  } catch (e) {
+    storageOK = false;
+  }
+  $('storageWarning').hidden = storageOK;
 }
+
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'),
+    String(now.getDate()).padStart(2,'0')].join('-');
+}
+
+function calendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return null;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value ? date : null;
+}
+
 function renderAge() {
-  const d = ageDays();
-  $('ageText').textContent = ageText(d);
-  $('safetyYoung').hidden = !(d !== null && d < 91);
+  const current = today();
+  $('dob').max = current;
+  const birth = calendarDate(model.dob);
+  const now = calendarDate(current);
+  if (!birth || birth > now) {
+    $('age').textContent = t('noAge');
+    return;
+  }
+  const days = (now - birth) / 86400000;
+  if (!days) {
+    $('age').textContent = t('dayZero');
+    return;
+  }
+
+  let months = (now.getUTCFullYear()-birth.getUTCFullYear())*12 +
+    now.getUTCMonth()-birth.getUTCMonth();
+  const lastDay = new Date(now.getTime());
+  lastDay.setUTCMonth(now.getUTCMonth()+1,0);
+  if (now.getUTCDate() < Math.min(birth.getUTCDate(),lastDay.getUTCDate())) months--;
+
+  let value = days, unit = 'day';
+  if (days >= 28) { value = Math.floor(days/7); unit = 'week'; }
+  if (months >= 3) { value = months; unit = 'month'; }
+  if (months >= 24) { value = Math.floor(months/12); unit = 'year'; }
+  $('age').textContent = new Intl.NumberFormat(model.lang,
+    {style:'unit',unit:unit,unitDisplay:'long'}).format(value);
 }
 
-/* ---------- UI helpers ---------- */
-function setStatus(key, cls) {
-  statusKey = key; statusCls = cls;
-  $('stat').textContent = t(key);
-  $('mic').className = 'mic' + (cls === 'alert' ? ' alert' : '');
-}
-
-function ago(ts) {
-  if (!ts) return '—';
-  const m = Math.round((Date.now() - ts) / 60000);
-  return m < 60
-    ? t('agoMin').replace('{m}', m)
-    : t('agoH').replace('{h}', Math.floor(m / 60)).replace('{m}', m % 60);
-}
-
-function refreshCtx() {
-  $('tFeed').textContent = ago(times.feed);
-  $('tDiaper').textContent = ago(times.diaper);
-  $('tWake').textContent = ago(times.wake);
-}
-
-function renderLog() {
-  const el = $('log');
-  if (!events.length) { el.innerHTML = '<div class="small">' + t('none') + '</div>'; return; }
-  el.innerHTML = events.slice().reverse().slice(0, 50).map(function (h) {
-    const label = h.key === 'unclear' ? t('unclear') : t('r_' + h.key);
-    return '<div class="entry">' + EMOJI[h.key] + ' ' + new Date(h.t).toLocaleTimeString(lang) + ' – ' + label +
-      ' (' + h.dur + 's)</div>';
-  }).join('');
-}
-
-function renderResult() {
-  if (!lastResult) return;
-  const s = lastResult.s, total = lastResult.total, ranked = lastResult.ranked, unclear = lastResult.unclear;
-  const topKey = ranked[0];
-  $('topEmoji').textContent = unclear ? EMOJI.unclear : EMOJI[topKey];
-  $('topReason').textContent = unclear ? t('unclear') : t('r_' + topKey);
-  $('ranks').innerHTML = ranked.map(function (k) {
-    const pct = Math.round(s[k] / total * 100);
-    return '<div class="rname"><span>' + EMOJI[k] + ' ' + t('r_' + k) + '</span><span>' + pct + '%</span></div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div>';
-  }).join('');
-  const list = unclear
-    ? ranked.slice(0, 3).map(function (k) { return T[lang]['tips_' + k][0]; })
-    : T[lang]['tips_' + topKey];
-  $('tips').innerHTML = list.map(function (x) { return '<li>' + x + '</li>'; }).join('');
-  $('result').hidden = false;
-}
-
-function applyLang() {
-  document.documentElement.lang = lang;
-  document.title = t('title');
-  document.querySelectorAll('[data-i18n]').forEach(function (el) {
-    el.textContent = t(el.dataset.i18n);
+function renderCareTimes() {
+  const relative = new Intl.RelativeTimeFormat(model.lang,{numeric:'auto',style:'short'});
+  actions.forEach(kind => {
+    const entry = model.history.find(e => e.kind === kind);
+    let label = '—';
+    if (entry) {
+      const minutes = Math.max(0,Math.floor((Date.now()-entry.t)/60000));
+      if (minutes < 60) label = relative.format(-minutes,'minute');
+      else if (minutes < 1440) label = relative.format(-Math.floor(minutes/60),'hour');
+      else label = relative.format(-Math.floor(minutes/1440),'day');
+    }
+    $(kind+'Time').textContent = label;
   });
-  $('langSel').value = lang;
-  setStatus(statusKey, statusCls);
-  if (!listening) $('info').textContent = '';
-  refreshCtx(); renderLog(); renderResult(); renderAge();
 }
 
-/* ---------- Microphone ---------- */
-async function startListening() {
+function renderHistory() {
+  $('empty').hidden = model.history.length > 0;
+  $('undo').hidden = !undoEntry;
+  const formatter = new Intl.DateTimeFormat(model.lang,{dateStyle:'medium',timeStyle:'short'});
+  const rows = model.history.map(entry => {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    const time = document.createElement('time');
+    const date = new Date(entry.t);
+    label.textContent = t(entry.kind);
+    time.dateTime = date.toISOString();
+    time.textContent = formatter.format(date);
+    li.append(label,time);
+    return li;
+  });
+  $('history').replaceChildren(...rows);
+  renderCareTimes();
+}
+
+function addEntry(kind) {
+  const entry = {kind:kind,t:Date.now()};
+  model.history.unshift(entry);
+  model.history = model.history.slice(0,60);
+  save();
+  return entry;
+}
+
+function applyTheme() {
+  const dark = model.theme ? model.theme === 'dark' : themeQuery.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').setAttribute('aria-pressed',String(dark));
+  $('themeColor').content = dark ? '#111c19' : '#f5f7f2';
+}
+
+function showStatus(name) {
+  statusKey = name;
+  const active = Boolean(session && session.active);
+  $('status').textContent = t(name);
+  $('status').classList.toggle('error',['denied','missing','unsupported','error'].includes(name));
+  $('tap').textContent = t(session ? 'stop' : 'tap');
+  $('micState').textContent = t(active ? 'on' : 'off');
+  $('micIcon').setAttribute('href',active ? '#stop' : '#wave');
+  $('stage').classList.toggle('listening',active);
+  $('demo').disabled = Boolean(session);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = model.lang;
+  $('lang').value = model.lang;
+  $('theme').setAttribute('aria-label',t('night'));
+  $('theme').title = t('night');
+  document.querySelectorAll('[data-t]').forEach(el => {
+    el.textContent = t(el.dataset.t);
+  });
+  $('storageWarning').hidden = storageOK;
+  $('careStatus').textContent = careKey ? t(careKey) : '';
+  $('dob').setCustomValidity('');
+  showStatus(statusKey);
+  renderAge();
+  renderHistory();
+}
+
+function finish(s,result) {
+  if (session !== s) return;
+  session = null;
+  clearTimeout(s.timer);
+  cancelAnimationFrame(s.frame);
+  if (s.stream) s.stream.getTracks().forEach(track => track.stop());
+  if (s.context && s.context.state !== 'closed') s.context.close().catch(() => {});
+  $('meter').style.transform = 'scaleX(0)';
+
+  if (result === 'sound' || result === 'quiet') {
+    addEntry(result === 'sound' ? 'soundLog' : 'quietLog');
+    renderHistory();
+  }
+  showStatus(result);
+}
+
+function sample(s,now) {
+  if (session !== s) return;
+  s.analyser.getFloatTimeDomainData(s.buffer);
+  let squares = 0;
+  for (const x of s.buffer) squares += x*x;
+  const db = 20*Math.log10(Math.max(0.00001,Math.sqrt(squares/s.buffer.length)));
+  const level = Math.max(0,Math.min(1,(db+65)/55));
+  $('meter').style.transform = 'scaleX(' + level + ')';
+
+  const dt = Math.max(0,Math.min(60,now-s.last));
+  s.last = now;
+  if (now-s.start < 650) s.baseline = Math.min(s.baseline,db);
+  const threshold = Math.min(-24,Math.max(-55,s.baseline+9));
+  if (db > threshold) {
+    s.strong += dt;
+    if (s.strong >= 220) s.detected = true;
+  } else {
+    s.strong = 0;
+  }
+  s.frame = requestAnimationFrame(n => sample(s,n));
+}
+
+async function start() {
+  if (session) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!window.isSecureContext || !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia || !Audio) {
+    showStatus('unsupported');
+    return;
+  }
+
+  const s = {active:false,detected:false,baseline:-24,strong:0};
+  session = s;
+  showStatus('opening');
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    s.context = new Audio();
+    const resumed = s.context.resume().then(() => true,() => false);
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    if (session !== s) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    s.stream = stream;
+    if (!await resumed) throw new Error('Audio unavailable');
+    if (session !== s) return;
+    if (document.hidden) {
+      finish(s,'paused');
+      return;
+    }
+
+    s.source = s.context.createMediaStreamSource(stream);
+    s.analyser = s.context.createAnalyser();
+    s.analyser.fftSize = 1024;
+    s.buffer = new Float32Array(1024);
+    s.source.connect(s.analyser);
+    stream.getAudioTracks().forEach(track => {
+      track.addEventListener('ended',() => finish(s,'error'));
     });
-  } catch (e) { alert(t('perm') + '\n' + e.message); return; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  await ctx.resume();
-  analyser = ctx.createAnalyser();
-  analyser.fftSize = 2048;
-  ctx.createMediaStreamSource(stream).connect(analyser);
-  buf = new Float32Array(2048);
-  floorDb = -60; cry = null; listening = true;
-  $('stage').classList.add('on');
-  $('micIcon').textContent = '👂';
-  setStatus('listening', '');
-  try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  loop();
-}
 
-function stopListening() {
-  listening = false;
-  cancelAnimationFrame(raf);
-  if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
-  if (ctx) ctx.close();
-  if (wakeLock && wakeLock.release) wakeLock.release();
-  $('stage').classList.remove('on');
-  $('micIcon').textContent = '👶';
-  $('halo').style.transform = 'scale(1)';
-  $('info').textContent = '';
-  setStatus('stopped', '');
-}
-
-/* ---------- Audio analysis ---------- */
-function rmsDb(b) {
-  let s = 0;
-  for (let i = 0; i < b.length; i++) s += b[i] * b[i];
-  return 20 * Math.log10(Math.sqrt(s / b.length) + 1e-9);
-}
-
-function pitch(b, sr) {
-  const minLag = Math.floor(sr / 900), maxLag = Math.floor(sr / 220);
-  let e0 = 0;
-  for (let i = 0; i < b.length - maxLag; i++) e0 += b[i] * b[i];
-  if (e0 < 1e-6) return { hz: 0, clarity: 0 };
-  let best = 0, bestLag = 0;
-  for (let lag = minLag; lag <= maxLag; lag++) {
-    let c = 0, e1 = 0;
-    for (let i = 0; i < b.length - maxLag; i++) {
-      c += b[i] * b[i + lag];
-      e1 += b[i + lag] * b[i + lag];
-    }
-    const n = c / Math.sqrt(e0 * e1 + 1e-12);
-    if (n > best) { best = n; bestLag = lag; }
-  }
-  return { hz: bestLag ? sr / bestLag : 0, clarity: best };
-}
-
-function loop() {
-  if (!listening) return;
-  analyser.getFloatTimeDomainData(buf);
-  const db = rmsDb(buf), now = performance.now();
-  const p = pitch(buf, ctx.sampleRate);
-  const loud = db > floorDb + MARGIN_DB;
-  const voiced = loud && p.clarity > 0.55;
-
-  if (!cry && !loud) floorDb += (db - floorDb) * 0.01;
-
-  const lvl = Math.max(0, Math.min(1, (db - floorDb) / 40));
-  $('halo').style.transform = 'scale(' + (1 + lvl * 0.4).toFixed(3) + ')';
-  $('info').textContent = t('level') + ' ' + db.toFixed(0) + ' dB (' + t('room') + ' ' + floorDb.toFixed(0) +
-    ') · ' + t('pitch') + ' ' + (voiced ? Math.round(p.hz) + ' Hz' : '—');
-
-  handleFrame(db, p.hz, voiced, now);
-  raf = requestAnimationFrame(loop);
-}
-
-/* ---------- Cry episodes ---------- */
-function handleFrame(db, hz, voiced, now) {
-  if (voiced) {
-    if (!cry) cry = { start: now, last: now, peak: -99, peakAt: now, pitches: [], voiced: 0, pauses: 0, wasVoiced: true };
-    cry.last = now; cry.voiced++; cry.pitches.push(hz);
-    if (db > cry.peak) { cry.peak = db; cry.peakAt = now; }
-    cry.wasVoiced = true;
-  }
-  if (cry) {
-    if (!voiced && cry.wasVoiced) { cry.pauses++; cry.wasVoiced = false; }
-    if (now - cry.last > GAP_MS) {
-      const dur = cry.last - cry.start;
-      if (dur >= MIN_CRY_MS && cry.voiced > 20 && now - lastAlertAt > COOLDOWN_MS) {
-        lastAlertAt = now;
-        finish(cry, dur);
-      }
-      cry = null;
-    }
+    s.active = true;
+    s.start = performance.now();
+    s.last = s.start;
+    showStatus('listening');
+    s.timer = setTimeout(() => finish(s,s.detected ? 'sound' : 'quiet'),10000);
+    s.frame = requestAnimationFrame(n => sample(s,n));
+  } catch (e) {
+    const reason = e.name === 'NotAllowedError' ? 'denied' :
+      e.name === 'NotFoundError' ? 'missing' : 'error';
+    finish(s,reason);
   }
 }
 
-/* ---------- Scoring ---------- */
-function finish(c, dur) {
-  const ps = c.pitches.filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
-  const med = ps[Math.floor(ps.length / 2)] || 0;
-  const rise = c.peakAt - c.start;
-  const loudness = c.peak - floorDb;
-  const pauseRatio = c.pauses / Math.max(1, dur / 1000);
-  const band = ageBand(ageDays());
-  const mins = function (k) { return times[k] ? (Date.now() - times[k]) / 60000 : null; };
-  const sFeed = mins('feed'), sDiaper = mins('diaper'), awake = mins('wake');
+$('mic').onclick = () => {
+  if (session) finish(session,'stopped');
+  else start();
+};
 
-  const s = { pain: 1, hunger: 1, tired: 1, diaper: 1, comfort: 1 };
+$('demo').onclick = () => {
+  if (!session) showStatus('demoResult');
+};
 
-  if (rise < 500 && loudness > 25) s.pain += 1.2;
-  if (med > 520) s.pain += 0.8;
-  if (dur > 3000 && pauseRatio < 0.4 && loudness > 25) s.pain += 0.8;
-  if (pauseRatio >= 0.4 && pauseRatio <= 1.2 && rise > 800) s.hunger += 1;
-  if (loudness < 22) { s.tired += 1; s.comfort += 0.7; }
+$('lang').onchange = e => {
+  if (!languages.includes(e.target.value)) return;
+  model.lang = e.target.value;
+  save();
+  applyLanguage();
+};
 
-  if (sFeed !== null) {
-    if (sFeed > FEED_LIMIT[band]) s.hunger += 2.2;
-    else if (sFeed < 45) s.hunger -= 0.6;
+$('theme').onclick = () => {
+  model.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  save();
+  applyTheme();
+};
+
+if (themeQuery.addEventListener) themeQuery.addEventListener('change',applyTheme);
+
+$('dob').value = model.dob;
+$('dob').onchange = e => {
+  const value = e.target.value;
+  const invalid = Boolean(value && (!calendarDate(value) || value > today()));
+  $('dob').setCustomValidity(invalid ? t('invalid') : '');
+  if (invalid) {
+    $('dob').reportValidity();
+    return;
   }
-  if (sDiaper !== null && sDiaper > 150) s.diaper += 1.5;
-  if (awake !== null && awake > AWAKE_LIMIT[band]) s.tired += 2;
-
-  for (const k in s) s[k] = Math.max(0.1, s[k]);
-  const total = Object.values(s).reduce(function (a, b) { return a + b; }, 0);
-  const ranked = Object.keys(s).sort(function (a, b) { return s[b] - s[a]; });
-  const unclear = s[ranked[0]] / total < 0.3;
-
-  lastResult = { s: s, total: total, ranked: ranked, unclear: unclear };
-  renderResult();
-
-  setStatus('detected', 'alert');
-  setTimeout(function () { if (listening) setStatus('listening', ''); }, 4000);
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  beep();
-
-  events.push({ t: Date.now(), key: unclear ? 'unclear' : ranked[0], dur: +(dur / 1000).toFixed(1) });
-  events = events.slice(-200);
-  localStorage.setItem('events', JSON.stringify(events));
-  renderLog();
-}
-
-function beep() {
-  try {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = 880; g.gain.value = 0.08;
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.25);
-  } catch (e) {}
-}
-
-/* ---------- Wiring ---------- */
-document.querySelectorAll('[data-k]').forEach(function (b) {
-  b.onclick = function () {
-    times[b.dataset.k] = Date.now();
-    localStorage.setItem('times', JSON.stringify(times));
-    refreshCtx();
-  };
-});
-
-$('dob').max = new Date().toISOString().slice(0, 10);
-$('dob').value = localStorage.getItem('dob') || '';
-$('dob').onchange = function (e) {
-  localStorage.setItem('dob', e.target.value);
+  model.dob = value;
+  save();
   renderAge();
 };
 
-$('langSel').onchange = function (e) {
-  lang = e.target.value;
-  localStorage.setItem('lang', lang);
-  applyLang();
+document.querySelectorAll('[data-action]').forEach(button => {
+  button.onclick = () => {
+    undoEntry = addEntry(button.dataset.action);
+    careKey = 'saved';
+    $('careStatus').textContent = t(careKey);
+    renderHistory();
+  };
+});
+
+$('undo').onclick = () => {
+  if (!undoEntry) return;
+  const kind = undoEntry.kind;
+  model.history = model.history.filter(entry => entry !== undoEntry);
+  undoEntry = null;
+  careKey = 'undone';
+  $('careStatus').textContent = t(careKey);
+  save();
+  renderHistory();
+  document.querySelector('[data-action="' + kind + '"]').focus();
 };
 
-if (localStorage.getItem('night') === '1') document.body.classList.add('night');
-$('nightBtn').onclick = function () {
-  const on = document.body.classList.toggle('night');
-  localStorage.setItem('night', on ? '1' : '0');
+$('clear').onclick = () => {
+  if (!confirm(t('confirm'))) return;
+  if (session) finish(session,'stopped');
+  try { localStorage.removeItem(key); } catch (e) { storageOK = false; }
+  model = defaults();
+  undoEntry = null;
+  careKey = '';
+  statusKey = 'ready';
+  $('dob').value = '';
+  document.querySelectorAll('.checks input').forEach(input => { input.checked = false; });
+  applyTheme();
+  applyLanguage();
 };
 
-$('mic').onclick = function () { if (listening) stopListening(); else startListening(); };
-setInterval(function () { refreshCtx(); renderAge(); }, 30000);
-applyLang();
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden && session) finish(session,'paused');
+  if (!document.hidden) {
+    renderAge();
+    renderCareTimes();
+  }
+});
+window.addEventListener('pagehide',() => {
+  if (session) finish(session,'paused');
+});
+
+setInterval(() => {
+  renderAge();
+  renderCareTimes();
+},30000);
+
+applyTheme();
+applyLanguage();
 </script>
 </body>
 </html>
