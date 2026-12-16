@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Baby Cry Analyzer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0b1120;color:#e2e8f0;min-height:100vh;padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{font-size:1.35rem;text-align:center}
+select{padding:6px;border-radius:8px;background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+.card,.status{width:100%;max-width:400px;background:#1e293b;border-radius:14px;padding:14px}
+.status{text-align:center;font-weight:600}
+.status.listening{background:#166534}
+.status.alert{background:#b91c1c}
+.meter{height:20px;background:#0f172a;border-radius:10px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444)}
+.small{font-size:.8rem;color:#94a3b8;margin:6px 0}
+button{padding:12px 18px;border:none;border-radius:10px;background:#3b82f6;color:#fff;font-size:.95rem;margin:3px}
+button.alt{background:#334155;padding:6px 12px;font-size:.8rem}
+button.stop{background:#ef4444}
+button:disabled{opacity:.45}
+.ctx div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:.9rem;gap:8px}
+.top{font-size:1.3rem;font-weight:700;color:#fbbf24;margin-bottom:8px}
+.rname{display:flex;justify-content:space-between;font-size:.95rem}
+.bar{height:10px;border-radius:5px;background:#0f172a;overflow:hidden;margin:3px 0 10px}
+.bar>i{display:block;height:100%;background:#fbbf24}
+ul{padding-left:18px;font-size:.88rem;line-height:1.5}
+.entry{padding:6px 0;border-bottom:1px solid #334155;font-size:.82rem}
+#log{max-height:200px;overflow-y:auto}
+.note{font-size:.72rem;color:#64748b;text-align:center;max-width:380px;line-height:1.4}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<select id="lang" style="align-self:flex-end">
+  <option value="en">English</option>
+  <option value="fr">Français</option>
+  <option value="de">Deutsch</option>
+</select>
+
+<h1 data-i18n="title"></h1>
+<div id="status" class="status" data-i18n="ready"></div>
+
+<div class="card">
+  <div class="meter"><div id="fill" class="fill"></div></div>
+  <div class="small" id="info"></div>
+  <button id="start" data-i18n="start"></button>
+  <button id="stop" class="stop" disabled data-i18n="stop"></button>
+</div>
+
+<div class="card ctx">
+  <strong data-i18n="context"></strong>
+  <div><span><span data-i18n="lastFeed"></span> <b id="tFeed">—</b></span><button class="alt" data-k="feed" data-i18n="fedNow"></button></div>
+  <div><span><span data-i18n="lastDiaper"></span> <b id="tDiaper">—</b></span><button class="alt" data-k="diaper" data-i18n="changedNow"></button></div>
+  <div><span><span data-i18n="awake"></span> <b id="tWake">—</b></span><button class="alt" data-k="wake" data-i18n="wokeNow"></button></div>
+  <div><span data-i18n="babyAge"></span>
+    <select id="age">
+      <option value="0" data-i18n="age0"></option>
+      <option value="1" data-i18n="age1" selected></option>
+      <option value="2" data-i18n="age2"></option>
+    </select></div>
+</div>
+
+<div id="result" class="card" hidden>
+  <div class="small" data-i18n="mostLikely"></div>
+  <div class="top" id="top">—</div>
+  <div id="ranks"></div>
+  <ul id="tips"></ul>
+</div>
+
+<div class="card">
+  <strong data-i18n="recent"></strong>
+  <div id="log"></div>
+</div>
+
+<p class="note" data-i18n="note"></p>
+
+<script>
+/* ---------- Translations ---------- */
+const T = {
+  en: {
+    title: 'Baby Cry Analyzer', ready: 'Ready – tap Start', listening: 'Listening for cries…',
+    stopped: 'Stopped', detected: 'Cry detected!', start: 'Start', stop: 'Stop',
+    context: 'Context', lastFeed: 'Last feed:', lastDiaper: 'Last diaper:', awake: 'Awake since:',
+    fedNow: 'Fed now', changedNow: 'Changed now', wokeNow: 'Woke now', babyAge: 'Baby age',
+    age0: '< 3 months', age1: '3–12 months', age2: '> 1 year',
+    mostLikely: 'Most likely', unclear: 'Unclear – check the basics',
+    recent: 'Recent cries', none: 'No events yet',
+    note: 'Heuristic helper only, not medical advice. Call a doctor if worried.',
+    level: 'Level', room: 'room', pitch: 'Pitch', perm: 'Microphone permission needed.',
+    agoMin: '{m} min ago', agoH: '{h}h {m}m ago',
+    r_pain: 'Pain / discomfort', r_hunger: 'Hunger', r_tired: 'Tired',
+    r_diaper: 'Diaper / temperature', r_comfort: 'Wants comfort',
+    tips_pain: ['Check for tight clothing or hair around fingers/toes', 'Look for gas, reflux or fever', 'Hold upright and burp'],
+    tips_hunger: ['Offer a feed', 'Look for rooting or hands-to-mouth'],
+    tips_tired: ['Dim lights, reduce noise', 'Look for yawning or eye rubbing'],
+    tips_diaper: ['Check the diaper', 'Feel neck/back: too hot or cold?'],
+    tips_comfort: ['Pick up and hold', 'Shush, sway, or offer a pacifier']
+  },
+  fr: {
+    title: 'Analyseur de pleurs de bébé', ready: 'Prêt – appuyez sur Démarrer', listening: 'Écoute des pleurs…',
+    stopped: 'Arrêté', detected: 'Pleurs détectés !', start: 'Démarrer', stop: 'Arrêter',
+    context: 'Contexte', lastFeed: 'Dernier repas :', lastDiaper: 'Dernière couche :', awake: 'Éveillé depuis :',
+    fedNow: 'Nourri', changedNow: 'Changé', wokeNow: 'Réveillé', babyAge: 'Âge du bébé',
+    age0: '< 3 mois', age1: '3–12 mois', age2: '> 1 an',
+    mostLikely: 'Le plus probable', unclear: 'Incertain – vérifiez les bases',
+    recent: 'Pleurs récents', none: 'Aucun événement',
+    note: 'Aide approximative, pas un avis médical. Appelez un médecin en cas d’inquiétude.',
+    level: 'Niveau', room: 'ambiance', pitch: 'Hauteur', perm: 'Autorisation du micro nécessaire.',
+    agoMin: 'il y a {m} min', agoH: 'il y a {h} h {m} min',
+    r_pain: 'Douleur / inconfort', r_hunger: 'Faim', r_tired: 'Fatigue',
+    r_diaper: 'Couche / température', r_comfort: 'Besoin de réconfort',
+    tips_pain: ['Vérifiez les vêtements serrés ou un cheveu autour des doigts/orteils', 'Cherchez des gaz, un reflux ou de la fièvre', 'Tenez le bébé droit et faites-le roter'],
+    tips_hunger: ['Proposez à manger', 'Cherchez le réflexe de fouissement ou les mains à la bouche'],
+    tips_tired: ['Baissez la lumière et le bruit', 'Cherchez des bâillements ou des yeux frottés'],
+    tips_diaper: ['Vérifiez la couche', 'Touchez la nuque/le dos : trop chaud ou froid ?'],
+    tips_comfort: ['Prenez-le dans vos bras', 'Chuchotez, bercez ou proposez une tétine']
+  },
+  de: {
+    title: 'Baby-Schrei-Analyse', ready: 'Bereit – auf Start tippen', listening: 'Höre auf Schreien…',
+    stopped: 'Gestoppt', detected: 'Schreien erkannt!', start: 'Start', stop: 'Stopp',
+    context: 'Kontext', lastFeed: 'Letzte Mahlzeit:', lastDiaper: 'Letzte Windel:', awake: 'Wach seit:',
+    fedNow: 'Gefüttert', changedNow: 'Gewickelt', wokeNow: 'Aufgewacht', babyAge: 'Alter des Babys',
+    age0: '< 3 Monate', age1: '3–12 Monate', age2: '> 1 Jahr',
+    mostLikely: 'Am wahrscheinlichsten', unclear: 'Unklar – Grundlagen prüfen',
+    recent: 'Letzte Schreiphasen', none: 'Noch keine Ereignisse',
+    note: 'Nur eine grobe Hilfe, kein medizinischer Rat. Bei Sorgen den Arzt anrufen.',
+    level: 'Pegel', room: 'Raum', pitch: 'Tonhöhe', perm: 'Mikrofonzugriff erforderlich.',
+    agoMin: 'vor {m} Min.', agoH: 'vor {h} Std. {m} Min.',
+    r_pain: 'Schmerz / Unwohlsein', r_hunger: 'Hunger', r_tired: 'Müdigkeit',
+    r_diaper: 'Windel / Temperatur', r_comfort: 'Will Nähe',
+    tips_pain: ['Auf enge Kleidung oder Haare um Finger/Zehen achten', 'Auf Blähungen, Reflux oder Fieber achten', 'Aufrecht halten und aufstoßen lassen'],
+    tips_hunger: ['Etwas zu trinken/essen anbieten', 'Auf Suchen mit dem Mund oder Hände am Mund achten'],
+    tips_tired: ['Licht dimmen, Lärm verringern', 'Auf Gähnen oder Augenreiben achten'],
+    tips_diaper: ['Windel prüfen', 'Nacken/Rücken fühlen: zu warm oder kalt?'],
+    tips_comfort: ['Hochnehmen und halten', 'Leise schhh-en, wiegen oder Schnuller anbieten']
+  }
+};
+
+let lang = localStorage.getItem('lang') ||
+  (['fr', 'de'].includes(navigator.language.slice(0, 2)) ? navigator.language.slice(0, 2) : 'en');
+const t = k => T[lang][k];
+const $ = id => document.getElementById(id);
+
+/* ---------- State ---------- */
+const MARGIN_DB = 12, GAP_MS = 1500, MIN_CRY_MS = 1200, COOLDOWN_MS = 4000;
+let ctx, analyser, stream, buf, raf, wakeLock;
+let listening = false, floorDb = -60;
+let cry = null, lastAlertAt = 0, lastResult = null;
+let statusKey = 'ready', statusCls = '';
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+let times = load('times', {});
+let events = load('events', []);
+
+/* ---------- UI helpers ---------- */
+function setStatus(key, cls) {
+  statusKey = key; statusCls = cls;
+  $('status').textContent = t(key);
+  $('status').className = 'status ' + cls;
+}
+
+function ago(ts) {
+  if (!ts) return '—';
+  const m = Math.round((Date.now() - ts) / 60000);
+  return m < 60
+    ? t('agoMin').replace('{m}', m)
+    : t('agoH').replace('{h}', Math.floor(m / 60)).replace('{m}', m % 60);
+}
+
+function refreshCtx() {
+  $('tFeed').textContent = ago(times.feed);
+  $('tDiaper').textContent = ago(times.diaper);
+  $('tWake').textContent = ago(times.wake);
+}
+
+function renderLog() {
+  const el = $('log');
+  if (!events.length) { el.innerHTML = <div class="small">${t('none')}</div>; return; }
+  el.innerHTML = events.slice().reverse().slice(0, 50).map(h => {
+    const label = h.key === 'unclear' ? t('unclear') : t('r_' + h.key);
+    return <div class="entry">${new Date(h.t).toLocaleTimeString(lang)} – ${label} (${h.dur}s, ~${h.pitch} Hz)</div>;
+  }).join('');
+}
+
+function renderResult() {
+  if (!lastResult) return;
+  const { s, total, ranked, unclear } = lastResult;
+  const top = ranked[0];
+  $('top').textContent = unclear ? t('unclear') : t('r_' + top);
+  $('ranks').innerHTML = ranked.map(k => {
+    const pct = Math.round(s[k] / total * 100);
+    return <div class="rname"><span>${t('r_' + k)}</span><span>${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>;
+  }).join('');
+  const list = unclear ? ranked.slice(0, 3).map(k => T[lang]['tips_' + k][0]) : T[lang]['tips_' + top];
+  $('tips').innerHTML = list.map(x => <li>${x}</li>).join('');
+  $('result').hidden = false;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $('lang').value = lang;
+  setStatus(statusKey, statusCls);
+  if (!listening) $('info').textContent = ${t('level')} / ${t('pitch')};
+  refreshCtx(); renderLog(); renderResult();
+}
+
+/* ---------- Microphone ---------- */
+async function start() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+  } catch (e) { alert(t('perm') + '\n' + e.message); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  buf = new Float32Array(2048);
+  floorDb = -60; cry = null; listening = true;
+  $('start').disabled = true; $('stop').disabled = false;
+  setStatus('listening', 'listening');
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+  loop();
+}
+
+function stop() {
+  listening = false;
+  cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(tr => tr.stop());
+  ctx?.close();
+  wakeLock?.release?.();
+  $('start').disabled = false; $('stop').disabled = true;
+  setStatus('stopped', '');
+  $('fill').style.width = '0';
+}
+
+/* ---------- Audio analysis ---------- */
+function rmsDb(b) {
+  let s = 0;
+  for (let i = 0; i < b.length; i++) s += b[i] * b[i];
+  return 20 * Math.log10(Math.sqrt(s / b.length) + 1e-9);
+}
+
+function pitch(b, sr) {
+  const minLag = Math.floor(sr / 900), maxLag = Math.floor(sr / 220);
+  let e0 = 0;
+  for (let i = 0; i < b.length - maxLag; i++) e0 += b[i] * b[i];
+  if (e0 < 1e-6) return { hz: 0, clarity: 0 };
+  let best = 0, bestLag = 0;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let c = 0, e1 = 0;
+    for (let i = 0; i < b.length - maxLag; i++) {
+      c += b[i] * b[i + lag];
+      e1 += b[i + lag] * b[i + lag];
+    }
+    const n = c / Math.sqrt(e0 * e1 + 1e-12);
+    if (n > best) { best = n; bestLag = lag; }
+  }
+  return { hz: bestLag ? sr / bestLag : 0, clarity: best };
+}
+
+function loop() {
+  if (!listening) return;
+  analyser.getFloatTimeDomainData(buf);
+  const db = rmsDb(buf), now = performance.now();
+  const p = pitch(buf, ctx.sampleRate);
+  const loud = db > floorDb + MARGIN_DB;
+  const voiced = loud && p.clarity > 0.55;
+
+  if (!cry && !loud) floorDb += (db - floorDb) * 0.01;
+
+  $('fill').style.width = Math.max(0, Math.min(100, (db + 70) / 60 * 100)) + '%';
+  $('info').textContent =
+    ${t('level')} ${db.toFixed(0)} dB (${t('room')} ${floorDb.toFixed(0)}) | ${t('pitch')} ${voiced ? Math.round(p.hz) + ' Hz' : '—'};
+
+  handleFrame(db, p.hz, voiced, now);
+  raf = requestAnimationFrame(loop);
+}
+
+/* ---------- Cry episodes ---------- */
+function handleFrame(db, hz, voiced, now) {
+  if (voiced) {
+    if (!cry) cry = { start: now, last: now, peak: -99, peakAt: now, pitches: [], voiced: 0, pauses: 0, wasVoiced: true };
+    cry.last = now; cry.voiced++; cry.pitches.push(hz);
+    if (db > cry.peak) { cry.peak = db; cry.peakAt = now; }
+    cry.wasVoiced = true;
+  }
+  if (cry) {
+    if (!voiced && cry.wasVoiced) { cry.pauses++; cry.wasVoiced = false; }
+    if (now - cry.last > GAP_MS) {
+      const dur = cry.last - cry.start;
+      if (dur >= MIN_CRY_MS && cry.voiced > 20 && now - lastAlertAt > COOLDOWN_MS) {
+        lastAlertAt = now;
+        finish(cry, dur);
+      }
+      cry = null;
+    }
+  }
+}
+
+/* ---------- Scoring ---------- */
+function finish(c, dur) {
+  const ps = c.pitches.filter(x => x > 0).sort((a, b) => a - b);
+  const med = ps[Math.floor(ps.length / 2)] || 0;
+  const rise = c.peakAt - c.start;
+  const loudness = c.peak - floorDb;
+  const pauseRatio = c.pauses / Math.max(1, dur / 1000);
+  const age = +$('age').value;
+  const mins = k => times[k] ? (Date.now() - times[k]) / 60000 : null;
+  const sFeed = mins('feed'), sDiaper = mins('diaper'), awake = mins('wake');
+
+  const s = { pain: 1, hunger: 1, tired: 1, diaper: 1, comfort: 1 };
+
+  if (rise < 500 && loudness > 25) s.pain += 1.2;
+  if (med > 520) s.pain += 0.8;
+  if (dur > 3000 && pauseRatio < 0.4 && loudness > 25) s.pain += 0.8;
+  if (pauseRatio >= 0.4 && pauseRatio <= 1.2 && rise > 800) s.hunger += 1;
+  if (loudness < 22) { s.tired += 1; s.comfort += 0.7; }
+
+  const feedLimit = [150, 210, 300][age];
+  const awakeLimit = [75, 120, 240][age];
+  if (sFeed !== null) { if (sFeed > feedLimit) s.hunger += 2.2; else if (sFeed < 45) s.hunger -= 0.6; }
+  if (sDiaper !== null && sDiaper > 150) s.diaper += 1.5;
+  if (awake !== null && awake > awakeLimit) s.tired += 2;
+
+  for (const k in s) s[k] = Math.max(0.1, s[k]);
+  const total = Object.values(s).reduce((a, b) => a + b, 0);
+  const ranked = Object.keys(s).sort((a, b) => s[b] - s[a]);
+  const unclear = s[ranked[0]] / total < 0.3;
+
+  lastResult = { s, total, ranked, unclear };
+  renderResult();
+
+  setStatus('detected', 'alert');
+  setTimeout(() => listening && setStatus('listening', 'listening'), 4000);
+  navigator.vibrate?.([200, 100, 200]);
+  beep();
+
+  events.push({ t: Date.now(), key: unclear ? 'unclear' : ranked[0], dur: +(dur / 1000).toFixed(1), pitch: Math.round(med) });
+  events = events.slice(-200);
+  localStorage.setItem('events', JSON.stringify(events));
+  renderLog();
+}
+
+function beep() {
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.25);
+  } catch {}
+}
+
+/* ---------- Wiring ---------- */
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+  times[b.dataset.k] = Date.now();
+  localStorage.setItem('times', JSON.stringify(times));
+  refreshCtx();
+});
+$('age').value = load('age', 1);
+$('age').onchange = e => localStorage.setItem('age', e.target.value);
+$('lang').onchange = e => { lang = e.target.value; localStorage.setItem('lang', lang); applyLang(); };
+$('start').onclick = start;
+$('stop').onclick = stop;
+setInterval(refreshCtx, 30000);
+applyLang();
+</script>
+</body>
+</html>
