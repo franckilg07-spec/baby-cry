@@ -103,7 +103,9 @@ details.card summary{font-weight:750;cursor:pointer;min-height:30px}
 .orb{overflow:hidden;padding:0;background:#f7c9dc}
 .orb.alert{box-shadow:0 0 0 5px #f43f5e55,0 14px 36px rgba(244,63,94,.5)}
 .bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;user-select:none;-webkit-user-drag:none;transition:opacity .25s;transform-origin:50% 60%}
-.orb .i-cry{opacity:0}
+.orb .i-cry,.orb .i-listen{opacity:0}
+.orb[data-state="listen"] .i-listen{opacity:1}
+.orb[data-state="listen"] .i-happy{opacity:0}
 .orb[data-state="cry"] .i-cry{opacity:1}
 .orb[data-state="cry"] .i-happy{opacity:0}
 .orb[data-state="idle"] .bimg{animation:bob 4s ease-in-out infinite}
@@ -168,7 +170,7 @@ details .skins{justify-content:flex-start}
 <p data-t="sub">Gentle guesses, not a diagnosis</p>
 <div class="stage" id="stage">
 <div class="ring"></div><div class="ring r2"></div><div class="halo" id="halo"></div>
-<button class="orb" id="orb" type="button" aria-labelledby="tap"><img class="bimg i-happy" src="baby-happy.webp" alt="" width="190" height="190" decoding="async"><img class="bimg i-cry" src="baby-cry.webp" alt="" width="190" height="190" decoding="async"></button>
+<button class="orb" id="orb" type="button" aria-labelledby="tap"><img class="bimg i-happy" src="baby-happy.webp" alt="" width="190" height="190" decoding="async"><img class="bimg i-listen" src="baby-listen.webp" alt="" width="190" height="190" decoding="async"><img class="bimg i-cry" src="baby-cry.webp" alt="" width="190" height="190" decoding="async"></button>
 </div>
 <p class="tap" id="tap"></p>
 <p class="status" id="status" role="status"></p>
