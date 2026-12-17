@@ -216,7 +216,7 @@ body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 42%,var(--bg3) 1
 .skinbar{margin:4px 0 6px}.skinbar .skinlabel{margin:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.24em;color:var(--muted);font-weight:650}.skinbar .skins{justify-content:center;gap:12px;margin-top:12px}.skinbar .sw{width:46px;height:46px;min-height:46px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.skinbar .sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}
 #settings{display:block}
 #settings[hidden]{display:none!important}
-#settings label,#settings .skinlabel{font-size:.95rem}
+#settings label,#settings .skinlabel{font-size:.95rem}#settings .skins{justify-content:flex-start;gap:12px;margin-top:10px}
 .sw[aria-pressed="true"]{border-color:var(--accent)}
 .foot{color:var(--muted);padding:6px 10px 24px}
 .toast{background:#f6eff8;color:#2a1838;border-radius:20px}
@@ -241,6 +241,8 @@ body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 42%,var(--bg3) 1
 <p class="eyebrow" id="setTitle" data-t="settings">Settings</p>
 <label for="babyName"><span data-t="babyName">Baby’s first name</span><input class="control" id="babyName" type="text" maxlength="40" autocomplete="off" data-ph="namePh"></label>
 <label for="dob"><span data-t="birth">Birth date (optional)</span><input class="control" id="dob" type="date"></label>
+<p class="skinlabel" data-t="skinTitle">Baby’s skin tone</p>
+<div class="skins" id="skinsB" role="group" data-aria="skinTitle"></div>
 <div class="row"><label for="lang" style="margin:0" data-t="language">Language</label>
 <select class="control" id="lang" style="width:auto"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option></select></div>
 <div class="row"><button class="btn secondary small" type="button" id="clear" data-t="clear">Clear this app’s data</button></div>
@@ -254,7 +256,6 @@ body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 42%,var(--bg3) 1
 <div class="ring"></div><div class="ring r2"></div><div class="halo" id="halo"></div>
 <button class="orb" id="orb" type="button" aria-labelledby="tapText"><img class="bimg i-happy" data-s="happy" alt="" width="236" height="236" decoding="async"><img class="bimg i-listen" data-s="listen" alt="" width="236" height="236" decoding="async"><img class="bimg i-cry" data-s="cry" alt="" width="236" height="236" decoding="async"></button>
 </div>
-<div class="skinbar"><p class="skinlabel" data-t="skinTitle">Baby’s skin tone</p><div class="skins" id="skinsB" role="group" data-aria="skinTitle"></div></div>
 <p class="status" id="status" role="status"></p>
 <p class="info" id="info"></p>
 <div class="card welcome" id="welcome" hidden>
